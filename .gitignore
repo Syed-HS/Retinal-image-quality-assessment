@@ -1,0 +1,16 @@
+﻿.venv/
+venv/
+__pycache__/
+*.py[cod]
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+*.pth
+*.pt
+*.onnx
+mlruns/
+mlartifacts/
+*.log
+.DS_Store
+.vscode/settings.json
