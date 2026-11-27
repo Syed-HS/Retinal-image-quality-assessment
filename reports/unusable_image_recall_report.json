@@ -1,0 +1,15 @@
+{
+  "source_csv": "reports\\decision_engine_test_calibrated_probs.csv",
+  "ground_truth_definition": "y_true_3c == 2",
+  "total_test_samples": 181,
+  "total_unusable_samples": 73,
+  "caught_by_reject_class_pred": 58,
+  "unusable_recall_class_pred": 0.7945,
+  "unusable_precision_class_pred": 0.7436,
+  "caught_by_triage_reject": 64,
+  "unusable_recall_triage_reject": 0.8767,
+  "caught_by_triage_reject_or_review": 73,
+  "unusable_recall_triage_reject_or_review": 1.0,
+  "missed_as_accept_count": 0,
+  "missed_cases_csv": "reports\\unusable_missed_as_accept.csv"
+}

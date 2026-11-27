@@ -1,0 +1,36 @@
+{
+  "model": "resnet50",
+  "simulation_set": "site_b",
+  "best_val_loss": 0.8371,
+  "final_train_loss": 0.3003,
+  "test_accuracy": 0.5856,
+  "macro_precision": 0.4063,
+  "macro_recall": 0.4878,
+  "macro_f1": 0.4353,
+  "reject_class_id": 2,
+  "reject_class_recall": 0.6438,
+  "inference_ms_per_image": 5.435,
+  "model_size_mb": 90.01,
+  "failure_cases_count": 75,
+  "confusion_matrix": [
+    [
+      0,
+      29,
+      7
+    ],
+    [
+      0,
+      59,
+      13
+    ],
+    [
+      0,
+      26,
+      47
+    ]
+  ],
+  "checkpoint_path": "checkpoints\\resnet50_site_b_3class_best.pt",
+  "loss_history_csv": "reports\\resnet50_site_b_loss_history.csv",
+  "confusion_matrix_png": "reports\\resnet50_site_b_confusion_matrix.png",
+  "failure_cases_csv": "reports\\resnet50_site_b_failure_cases.csv"
+}

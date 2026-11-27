@@ -1,0 +1,4 @@
+"site_id","old_accept_threshold","new_accept_threshold","old_review_threshold","new_review_threshold","reject_rate_before","reject_rate_after","auto_rate_before","auto_rate_after","review_rate_before","review_rate_after","minutes_saved_after"
+"site_a","0.7","0.7","0.45","0.45","1.0","1.0","0.0","0.0","0.0","0.0","15.25"
+"site_b","0.7","0.7","0.45","0.45","1.0","1.0","0.0","0.0","0.0","0.0","15.0"
+"site_c","0.7","0.7","0.45","0.45","1.0","1.0","0.0","0.0","0.0","0.0","15.0"

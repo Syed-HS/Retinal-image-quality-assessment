@@ -1,0 +1,12 @@
+{
+  "source_csv": "reports\\decision_engine_test_uncertainty.csv",
+  "blur_threshold_laplacian_var": 0.000496,
+  "threshold_mode": "percentile_15.0",
+  "total_samples": 181,
+  "blurry_count": 27,
+  "blurry_pct": 14.92,
+  "laplacian_var_min": 6.2e-05,
+  "laplacian_var_median": 0.00109,
+  "laplacian_var_max": 0.004072,
+  "output_csv": "reports\\decision_engine_test_blur.csv"
+}

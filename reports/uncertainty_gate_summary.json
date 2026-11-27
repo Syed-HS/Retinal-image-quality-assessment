@@ -1,0 +1,14 @@
+{
+  "source_csv": "reports\\decision_engine_test_calibrated_probs.csv",
+  "entropy_threshold": 0.65,
+  "margin_threshold": 0.2,
+  "total_samples": 181,
+  "uncertain_count": 131,
+  "uncertain_pct": 72.38,
+  "mean_norm_entropy": 0.6716,
+  "mean_top1_top2_margin": 0.399,
+  "total_misclassifications": 69,
+  "misclassifications_flagged_uncertain": 61,
+  "error_capture_rate": 0.8841,
+  "output_csv": "reports\\decision_engine_test_uncertainty.csv"
+}

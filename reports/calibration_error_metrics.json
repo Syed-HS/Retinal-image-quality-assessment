@@ -1,0 +1,50 @@
+{
+  "splits": {
+    "val": {
+      "calibrated": {
+        "samples": 176,
+        "accuracy": 0.6307,
+        "mean_confidence": 0.6629,
+        "ece": 0.0474,
+        "mce": 0.3654,
+        "brier_score": 0.4774,
+        "nll": 0.8162
+      },
+      "uncalibrated": {
+        "samples": 176,
+        "accuracy": 0.6307,
+        "mean_confidence": 0.6629,
+        "ece": 0.0474,
+        "mce": 0.3654,
+        "brier_score": 0.4774,
+        "nll": 0.8162
+      },
+      "delta_ece": 0.0,
+      "delta_brier": 0.0,
+      "delta_nll": 0.0
+    },
+    "test": {
+      "calibrated": {
+        "samples": 181,
+        "accuracy": 0.6188,
+        "mean_confidence": 0.6585,
+        "ece": 0.0595,
+        "mce": 0.1238,
+        "brier_score": 0.472,
+        "nll": 0.7854
+      },
+      "uncalibrated": {
+        "samples": 181,
+        "accuracy": 0.6188,
+        "mean_confidence": 0.6585,
+        "ece": 0.0595,
+        "mce": 0.1238,
+        "brier_score": 0.472,
+        "nll": 0.7854
+      },
+      "delta_ece": 0.0,
+      "delta_brier": 0.0,
+      "delta_nll": 0.0
+    }
+  }
+}

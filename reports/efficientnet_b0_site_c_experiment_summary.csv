@@ -1,0 +1,2 @@
+model,simulation_set,best_val_loss,final_train_loss,test_accuracy,macro_precision,macro_recall,macro_f1,reject_class_id,reject_class_recall,inference_ms_per_image,model_size_mb,failure_cases_count,checkpoint_path,loss_history_csv,confusion_matrix_png,failure_cases_csv
+efficientnet_b0,site_c,0.9585,0.6451,0.5414,0.5444,0.4697,0.4581,2,0.5479,3.956,15.6,83,checkpoints\efficientnet_b0_site_c_3class_best.pt,reports\efficientnet_b0_site_c_loss_history.csv,reports\efficientnet_b0_site_c_confusion_matrix.png,reports\efficientnet_b0_site_c_failure_cases.csv

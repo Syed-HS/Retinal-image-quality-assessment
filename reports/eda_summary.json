@@ -1,0 +1,40 @@
+{
+  "manifest_rows": 1200,
+  "valid_images": 1200,
+  "target_size": "224x224",
+  "missing_labels": 0,
+  "missing_files": 0,
+  "corrupt_files": 0,
+  "exact_duplicate_images_md5": 0,
+  "perceptual_duplicate_images_ahash": 647,
+  "class_counts": {
+    "0": 240,
+    "1": 240,
+    "2": 240,
+    "3": 240,
+    "4": 240
+  },
+  "stratum_counts": {
+    "sev0": 240,
+    "sev1": 240,
+    "sev2": 240,
+    "sev3": 240,
+    "sev4": 240
+  },
+  "format_counts": {
+    "JPEG": 1200
+  },
+  "dimension_counts": {
+    "1024x683": 778,
+    "1024x768": 247,
+    "1024x679": 87,
+    "1024x681": 39,
+    "1024x684": 27,
+    "1024x677": 13,
+    "1024x682": 6,
+    "1024x913": 2,
+    "1024x779": 1
+  },
+  "chart_path": "reports\\class_distribution.png",
+  "metadata_csv": "reports\\poc_metadata_audit.csv"
+}

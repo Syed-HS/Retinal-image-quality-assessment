@@ -1,0 +1,2 @@
+model,simulation_set,best_val_loss,final_train_loss,test_accuracy,macro_precision,macro_recall,macro_f1,reject_class_id,reject_class_recall,inference_ms_per_image,model_size_mb,failure_cases_count,checkpoint_path,loss_history_csv,confusion_matrix_png,failure_cases_csv
+resnet50,site_b,0.8371,0.3003,0.5856,0.4063,0.4878,0.4353,2,0.6438,5.435,90.01,75,checkpoints\resnet50_site_b_3class_best.pt,reports\resnet50_site_b_loss_history.csv,reports\resnet50_site_b_confusion_matrix.png,reports\resnet50_site_b_failure_cases.csv

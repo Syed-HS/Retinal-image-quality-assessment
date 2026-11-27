@@ -1,0 +1,60 @@
+{
+  "site_assignment_mode": "balanced_abc_partition_fallback",
+  "reference_site": "site_a",
+  "site_drift_comparisons": [
+    {
+      "site_id": "site_a",
+      "reference_site": "site_a",
+      "confidence_delta": 0.0,
+      "reject_rate_delta": 0.0,
+      "pred_class_tvd": 0.0,
+      "drift_status": "STABLE"
+    },
+    {
+      "site_id": "site_b",
+      "reference_site": "site_a",
+      "confidence_delta": -0.0228,
+      "reject_rate_delta": 0.0,
+      "pred_class_tvd": 0.0902,
+      "drift_status": "STABLE"
+    },
+    {
+      "site_id": "site_c",
+      "reference_site": "site_a",
+      "confidence_delta": 0.0034,
+      "reject_rate_delta": 0.0,
+      "pred_class_tvd": 0.1402,
+      "drift_status": "MODERATE_SHIFT"
+    }
+  ],
+  "reject_rate_alerts": [
+    {
+      "site_id": "site_a",
+      "severity": "HIGH",
+      "alert_type": "UNUSUALLY_HIGH_REJECT_RATE",
+      "reject_rate": 1.0,
+      "alert_high": 0.45
+    },
+    {
+      "site_id": "site_b",
+      "severity": "HIGH",
+      "alert_type": "UNUSUALLY_HIGH_REJECT_RATE",
+      "reject_rate": 1.0,
+      "alert_high": 0.45
+    },
+    {
+      "site_id": "site_c",
+      "severity": "HIGH",
+      "alert_type": "UNUSUALLY_HIGH_REJECT_RATE",
+      "reject_rate": 1.0,
+      "alert_high": 0.45
+    }
+  ],
+  "grader_time_summary": {
+    "manual_baseline_sec_per_image": 90.0,
+    "auto_accept_sec_per_image": 5.0,
+    "review_or_reject_sec_per_image": 75.0,
+    "total_baseline_minutes": 271.5,
+    "total_estimated_minutes_saved": 45.25
+  }
+}

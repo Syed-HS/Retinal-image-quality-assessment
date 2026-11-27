@@ -1,0 +1,29 @@
+{
+  "split": "test",
+  "samples": 181,
+  "accuracy": 0.6188,
+  "macro_precision": 0.5604,
+  "macro_recall": 0.5334,
+  "macro_f1": 0.5161,
+  "per_class": {
+    "0": {
+      "precision": 0.4,
+      "recall": 0.1111,
+      "f1": 0.1739,
+      "support": 36
+    },
+    "1": {
+      "precision": 0.5376,
+      "recall": 0.6944,
+      "f1": 0.6061,
+      "support": 72
+    },
+    "2": {
+      "precision": 0.7436,
+      "recall": 0.7945,
+      "f1": 0.7682,
+      "support": 73
+    }
+  },
+  "predictions_csv": "reports\\mobilenet_v2_test_predictions.csv"
+}

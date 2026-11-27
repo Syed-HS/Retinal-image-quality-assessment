@@ -1,0 +1,62 @@
+{
+  "source_csv": "reports\\decision_engine_test_framing.csv",
+  "output_csv": "reports\\decision_engine_test_reason_codes.csv",
+  "total_samples": 181,
+  "primary_reason_counts": {
+    "Q_LOW_LIGHT": 154,
+    "Q_BLUR": 27
+  },
+  "suggested_action_counts": {
+    "REJECT": 181
+  },
+  "reason_code_catalog": {
+    "Q_BLUR": {
+      "category": "image_quality",
+      "severity": "high",
+      "default_action": "REJECT",
+      "description": "Image sharpness (Laplacian variance) is below acceptable threshold."
+    },
+    "Q_LOW_LIGHT": {
+      "category": "image_quality",
+      "severity": "high",
+      "default_action": "REJECT",
+      "description": "Fundus luminance is too dark for reliable grading."
+    },
+    "Q_OVEREXPOSED": {
+      "category": "image_quality",
+      "severity": "high",
+      "default_action": "REJECT",
+      "description": "Highlight glare or clipped bright pixels exceed threshold."
+    },
+    "Q_POOR_FRAMING": {
+      "category": "image_quality",
+      "severity": "medium",
+      "default_action": "HUMAN_REVIEW",
+      "description": "Retinal foreground is off-center, clipped at borders, or poorly sized."
+    },
+    "M_REJECT_CLASS": {
+      "category": "model_prediction",
+      "severity": "high",
+      "default_action": "REJECT",
+      "description": "Model predicted Reject / Class 2 at or above rejection confidence threshold."
+    },
+    "M_HIGH_UNCERTAINTY": {
+      "category": "model_uncertainty",
+      "severity": "medium",
+      "default_action": "HUMAN_REVIEW",
+      "description": "Predictive entropy is high or top-2 class probability margin is narrow."
+    },
+    "M_LOW_CONFIDENCE": {
+      "category": "model_uncertainty",
+      "severity": "medium",
+      "default_action": "HUMAN_REVIEW",
+      "description": "Max class confidence falls below acceptance threshold."
+    },
+    "OK_ACCEPTED": {
+      "category": "clean_pass",
+      "severity": "none",
+      "default_action": "ACCEPT",
+      "description": "Image passes quality checks and model confidence meets acceptance threshold."
+    }
+  }
+}

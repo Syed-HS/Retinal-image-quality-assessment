@@ -1,0 +1,316 @@
+{
+  "generated_at_utc": "2026-11-25T17:00:34.068749+00:00",
+  "model_name": "default_triage_model",
+  "thresholds": {
+    "accept_threshold": 0.7,
+    "review_threshold": 0.45,
+    "reject_threshold": 0.5,
+    "reject_class": 2
+  },
+  "test_cases": {
+    "1_gradable": {
+      "file_name": "gradable_fundus.png",
+      "format_check": [
+        true,
+        "Valid PNG (.png)"
+      ],
+      "size_check": [
+        true,
+        0.02,
+        "Valid size (0.02 MB / 25.0 MB max)"
+      ],
+      "preprocess": {
+        "original_size": [
+          256,
+          256
+        ],
+        "tensor_shape": [
+          1,
+          3,
+          224,
+          224
+        ],
+        "mean_luma": 63.19,
+        "std_luma": 48.73,
+        "sharpness": 9.98,
+        "quality_class": "GRADABLE",
+        "quality_flags": []
+      },
+      "prediction": {
+        "pred_class": 2,
+        "pred_label": "Class 2 (Reject / Ungradable)",
+        "max_confidence": 0.3885,
+        "class_probabilities": {
+          "class_0": 0.3364,
+          "class_1": 0.2752,
+          "class_2": 0.3885
+        }
+      },
+      "triage": {
+        "triage_decision": "REJECT",
+        "primary_reason_code": "LOW_CONFIDENCE_REJECT",
+        "reason_codes": [
+          "LOW_CONFIDENCE_REJECT",
+          "M_LOW_CONFIDENCE"
+        ]
+      },
+      "heatmap_summary": {
+        "peak_anomaly_score": 1.0,
+        "mean_anomaly_score": 0.313,
+        "region_defects": []
+      }
+    },
+    "2_low_light": {
+      "file_name": "dark_fundus.png",
+      "format_check": [
+        true,
+        "Valid PNG (.png)"
+      ],
+      "size_check": [
+        true,
+        0.01,
+        "Valid size (0.01 MB / 25.0 MB max)"
+      ],
+      "preprocess": {
+        "original_size": [
+          256,
+          256
+        ],
+        "tensor_shape": [
+          1,
+          3,
+          224,
+          224
+        ],
+        "mean_luma": 7.32,
+        "std_luma": 5.66,
+        "sharpness": 1.15,
+        "quality_class": "QUALITY_ISSUE",
+        "quality_flags": [
+          "Q_LOW_LIGHT",
+          "Q_BLUR",
+          "Q_LOW_CONTRAST"
+        ]
+      },
+      "prediction": {
+        "pred_class": 2,
+        "pred_label": "Class 2 (Reject / Ungradable)",
+        "max_confidence": 0.6398,
+        "class_probabilities": {
+          "class_0": 0.0199,
+          "class_1": 0.3402,
+          "class_2": 0.6398
+        }
+      },
+      "triage": {
+        "triage_decision": "REJECT",
+        "primary_reason_code": "Q_LOW_LIGHT",
+        "reason_codes": [
+          "Q_LOW_LIGHT",
+          "Q_BLUR",
+          "Q_LOW_CONTRAST",
+          "M_REJECT_CLASS"
+        ]
+      },
+      "heatmap_summary": {
+        "peak_anomaly_score": 1.0,
+        "mean_anomaly_score": 0.344,
+        "region_defects": [
+          {
+            "region": "Top-Left",
+            "anomaly_score": 0.345,
+            "mean_luma": 6.9,
+            "indicators": [
+              "Dim / Underexposed",
+              "Low Contrast / Blur"
+            ]
+          },
+          {
+            "region": "Top-Right",
+            "anomaly_score": 0.343,
+            "mean_luma": 6.9,
+            "indicators": [
+              "Dim / Underexposed",
+              "Low Contrast / Blur"
+            ]
+          },
+          {
+            "region": "Bottom-Left",
+            "anomaly_score": 0.345,
+            "mean_luma": 7.0,
+            "indicators": [
+              "Dim / Underexposed",
+              "Low Contrast / Blur"
+            ]
+          },
+          {
+            "region": "Bottom-Right",
+            "anomaly_score": 0.341,
+            "mean_luma": 7.0,
+            "indicators": [
+              "Dim / Underexposed",
+              "Low Contrast / Blur"
+            ]
+          }
+        ]
+      }
+    },
+    "3_overexposed": {
+      "file_name": "glare_fundus.png",
+      "format_check": [
+        true,
+        "Valid PNG (.png)"
+      ],
+      "size_check": [
+        true,
+        0.01,
+        "Valid size (0.01 MB / 25.0 MB max)"
+      ],
+      "preprocess": {
+        "original_size": [
+          256,
+          256
+        ],
+        "tensor_shape": [
+          1,
+          3,
+          224,
+          224
+        ],
+        "mean_luma": 218.47,
+        "std_luma": 37.0,
+        "sharpness": 8.12,
+        "quality_class": "QUALITY_ISSUE",
+        "quality_flags": [
+          "Q_OVEREXPOSED"
+        ]
+      },
+      "prediction": {
+        "pred_class": 2,
+        "pred_label": "Class 2 (Reject / Ungradable)",
+        "max_confidence": 0.4565,
+        "class_probabilities": {
+          "class_0": 0.2544,
+          "class_1": 0.2891,
+          "class_2": 0.4565
+        }
+      },
+      "triage": {
+        "triage_decision": "HUMAN_REVIEW",
+        "primary_reason_code": "Q_OVEREXPOSED",
+        "reason_codes": [
+          "Q_OVEREXPOSED",
+          "Q_AFFECTS_TRIAGE"
+        ]
+      },
+      "heatmap_summary": {
+        "peak_anomaly_score": 1.0,
+        "mean_anomaly_score": 0.26,
+        "region_defects": []
+      }
+    },
+    "4_blur_nonsquare": {
+      "file_name": "blur_nonsquare.jpg",
+      "format_check": [
+        true,
+        "Valid JPEG (.jpg)"
+      ],
+      "size_check": [
+        true,
+        0.0,
+        "Valid size (0.00 MB / 25.0 MB max)"
+      ],
+      "preprocess": {
+        "original_size": [
+          320,
+          240
+        ],
+        "tensor_shape": [
+          1,
+          3,
+          224,
+          224
+        ],
+        "mean_luma": 63.3,
+        "std_luma": 45.98,
+        "sharpness": 2.1,
+        "quality_class": "QUALITY_ISSUE",
+        "quality_flags": [
+          "Q_BLUR"
+        ]
+      },
+      "prediction": {
+        "pred_class": 2,
+        "pred_label": "Class 2 (Reject / Ungradable)",
+        "max_confidence": 0.5657,
+        "class_probabilities": {
+          "class_0": 0.1001,
+          "class_1": 0.3343,
+          "class_2": 0.5657
+        }
+      },
+      "triage": {
+        "triage_decision": "REJECT",
+        "primary_reason_code": "Q_BLUR",
+        "reason_codes": [
+          "Q_BLUR",
+          "M_REJECT_CLASS"
+        ]
+      },
+      "heatmap_summary": {
+        "peak_anomaly_score": 1.0,
+        "mean_anomaly_score": 0.655,
+        "region_defects": [
+          {
+            "region": "Top-Left",
+            "anomaly_score": 0.659,
+            "mean_luma": 59.9,
+            "indicators": [
+              "High Anomaly Hot-Spot"
+            ]
+          },
+          {
+            "region": "Top-Right",
+            "anomaly_score": 0.653,
+            "mean_luma": 60.5,
+            "indicators": [
+              "High Anomaly Hot-Spot"
+            ]
+          },
+          {
+            "region": "Bottom-Left",
+            "anomaly_score": 0.656,
+            "mean_luma": 60.6,
+            "indicators": [
+              "High Anomaly Hot-Spot"
+            ]
+          },
+          {
+            "region": "Bottom-Right",
+            "anomaly_score": 0.651,
+            "mean_luma": 61.2,
+            "indicators": [
+              "High Anomaly Hot-Spot"
+            ]
+          }
+        ]
+      }
+    },
+    "5_validation_checks": {
+      "bad_ext": [
+        false,
+        "Unsupported extension '.txt'. Allowed: PNG, JPG, JPEG."
+      ],
+      "empty_bytes": [
+        false,
+        0.0,
+        "Uploaded file is empty (0 bytes)."
+      ],
+      "over_limit": [
+        false,
+        26.0,
+        "Size (26.00 MB) exceeds 25.0 MB limit."
+      ]
+    }
+  }
+}

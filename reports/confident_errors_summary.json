@@ -1,0 +1,16 @@
+{
+  "source_csv": "reports\\decision_engine_test_triaged.csv",
+  "output_csv": "reports\\confident_incorrect_predictions.csv",
+  "min_confidence_cutoff": 0.7,
+  "total_test_samples": 181,
+  "total_misclassifications": 69,
+  "confident_incorrect_count": 10,
+  "confident_incorrect_share_of_errors": 0.1449,
+  "max_error_confidence": 0.995151,
+  "leaked_into_accept_count": 0,
+  "true_to_pred_pair_counts": {
+    "1_to_2": 6,
+    "0_to_1": 3,
+    "2_to_1": 1
+  }
+}

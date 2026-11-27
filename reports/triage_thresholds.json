@@ -1,0 +1,54 @@
+{
+    "accept_threshold":  0.7,
+    "review_threshold":  0.45,
+    "reject_threshold":  0.5,
+    "reject_class":  2,
+    "source_validation_csv":  "reports\\decision_engine_val_calibrated_probs.csv",
+    "routing_rules":  {
+                          "ACCEPT":  "max_confidence \u003e= 0.75 and predicted_class != 2",
+                          "HUMAN_REVIEW":  "0.50 \u003c= max_confidence \u003c 0.75 and predicted_class != 2",
+                          "REJECT":  "predicted_class == 2 (with conf \u003e= 0.50) OR max_confidence \u003c 0.50"
+                      },
+    "validation_preview":  {
+                               "samples":  176,
+                               "action_counts":  {
+                                                     "REJECT":  86,
+                                                     "HUMAN_REVIEW":  81,
+                                                     "ACCEPT":  9
+                                                 },
+                               "accuracy_by_action":  {
+                                                          "ACCEPT":  0.7778,
+                                                          "HUMAN_REVIEW":  0.5062,
+                                                          "REJECT":  0.7326
+                                                      },
+                               "threshold_sweep":  [
+                                                       {
+                                                           "accept_thresh":  0.65,
+                                                           "review_thresh":  0.5,
+                                                           "reject_thresh":  0.5,
+                                                           "accept_pct":  15.3,
+                                                           "review_pct":  35.8,
+                                                           "reject_pct":  48.9,
+                                                           "accepted_accuracy":  0.5556
+                                                       },
+                                                       {
+                                                           "accept_thresh":  0.75,
+                                                           "review_thresh":  0.5,
+                                                           "reject_thresh":  0.5,
+                                                           "accept_pct":  5.1,
+                                                           "review_pct":  46.0,
+                                                           "reject_pct":  48.9,
+                                                           "accepted_accuracy":  0.7778
+                                                       },
+                                                       {
+                                                           "accept_thresh":  0.85,
+                                                           "review_thresh":  0.5,
+                                                           "reject_thresh":  0.5,
+                                                           "accept_pct":  0.0,
+                                                           "review_pct":  51.1,
+                                                           "reject_pct":  48.9,
+                                                           "accepted_accuracy":  null
+                                                       }
+                                                   ]
+                           }
+}

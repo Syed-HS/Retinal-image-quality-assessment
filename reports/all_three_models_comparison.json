@@ -1,0 +1,56 @@
+{
+  "best_candidate_model": "mobilenet_v2",
+  "best_candidate_simulation_set": "site_a",
+  "selection_criteria": "Highest macro_f1, tie-broken by highest reject_class_recall, then lowest inference_ms_per_image",
+  "models_compared": 3,
+  "comparison": [
+    {
+      "rank": 1,
+      "model": "mobilenet_v2",
+      "simulation_set": "site_a",
+      "test_accuracy": 0.6188,
+      "macro_precision": 0.5604,
+      "macro_recall": 0.5334,
+      "macro_f1": 0.5161,
+      "reject_class_recall": 0.7945,
+      "best_val_loss": 0.8162,
+      "final_train_loss": 0.545,
+      "inference_ms_per_image": NaN,
+      "model_size_mb": 8.74,
+      "failure_cases_count": 69,
+      "failure_cases_csv": "reports\\mobilenet_v2_test_incorrect_predictions.csv"
+    },
+    {
+      "rank": 2,
+      "model": "efficientnet_b0",
+      "simulation_set": "site_c",
+      "test_accuracy": 0.5414,
+      "macro_precision": 0.5444,
+      "macro_recall": 0.4697,
+      "macro_f1": 0.4581,
+      "reject_class_recall": 0.5479,
+      "best_val_loss": 0.9585,
+      "final_train_loss": 0.6451,
+      "inference_ms_per_image": 3.956,
+      "model_size_mb": 15.6,
+      "failure_cases_count": 83,
+      "failure_cases_csv": "reports\\efficientnet_b0_site_c_failure_cases.csv"
+    },
+    {
+      "rank": 3,
+      "model": "resnet50",
+      "simulation_set": "site_b",
+      "test_accuracy": 0.5856,
+      "macro_precision": 0.4063,
+      "macro_recall": 0.4878,
+      "macro_f1": 0.4353,
+      "reject_class_recall": 0.6438,
+      "best_val_loss": 0.8371,
+      "final_train_loss": 0.3003,
+      "inference_ms_per_image": 5.435,
+      "model_size_mb": 90.01,
+      "failure_cases_count": 75,
+      "failure_cases_csv": "reports\\resnet50_site_b_failure_cases.csv"
+    }
+  ]
+}

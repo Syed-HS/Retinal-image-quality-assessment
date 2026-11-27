@@ -1,0 +1,56 @@
+{
+  "source_csv": "reports\\decision_engine_test_reason_codes.csv",
+  "output_csv": "reports\\decision_engine_test_triaged.csv",
+  "total_test_samples": 181,
+  "decision_counts": {
+    "REJECT": 181
+  },
+  "decision_shares_pct": {
+    "REJECT": 100.0
+  },
+  "accepted_count": 0,
+  "accepted_correct_rate": null,
+  "accepted_error_rate": null,
+  "test_model_errors_total": 69,
+  "errors_diverted_to_review_or_reject": 69,
+  "error_diversion_rate": 1.0,
+  "unusable_diversion_rate": 1.0,
+  "scenario_assertions": [
+    {
+      "scenario": "clean_high_conf_class_0",
+      "passed": true,
+      "got_action": "ACCEPT",
+      "expected_action": "ACCEPT",
+      "got_primary_code": "OK_ACCEPTED",
+      "expected_primary_code": "OK_ACCEPTED",
+      "reason_codes": "OK_ACCEPTED"
+    },
+    {
+      "scenario": "blur_quality_gate_reject",
+      "passed": true,
+      "got_action": "REJECT",
+      "expected_action": "REJECT",
+      "got_primary_code": "Q_BLUR",
+      "expected_primary_code": "Q_BLUR",
+      "reason_codes": "Q_BLUR"
+    },
+    {
+      "scenario": "high_uncertainty_human_review",
+      "passed": true,
+      "got_action": "HUMAN_REVIEW",
+      "expected_action": "HUMAN_REVIEW",
+      "got_primary_code": "M_HIGH_UNCERTAINTY",
+      "expected_primary_code": "M_HIGH_UNCERTAINTY",
+      "reason_codes": "M_HIGH_UNCERTAINTY"
+    },
+    {
+      "scenario": "reject_class_prediction",
+      "passed": true,
+      "got_action": "REJECT",
+      "expected_action": "REJECT",
+      "got_primary_code": "M_REJECT_CLASS",
+      "expected_primary_code": "M_REJECT_CLASS",
+      "reason_codes": "M_REJECT_CLASS"
+    }
+  ]
+}

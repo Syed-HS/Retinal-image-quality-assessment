@@ -1,0 +1,13 @@
+{
+  "source_csv": "reports\\decision_engine_test_overexposure.csv",
+  "min_fg_ratio": 0.25,
+  "max_fg_ratio": 0.98,
+  "max_centroid_offset": 0.18,
+  "max_border_clip": 0.2,
+  "total_samples": 181,
+  "poor_framing_count": 75,
+  "poor_framing_pct": 41.44,
+  "fg_area_ratio_median": 0.672074,
+  "centroid_offset_median": 0.008047,
+  "output_csv": "reports\\decision_engine_test_framing.csv"
+}

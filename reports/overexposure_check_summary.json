@@ -1,0 +1,13 @@
+{
+  "source_csv": "reports\\decision_engine_test_low_light.csv",
+  "p90_threshold": 0.85,
+  "max_clipped_pct": 5.0,
+  "clip_threshold": 0.92,
+  "total_samples": 181,
+  "overexposed_count": 2,
+  "overexposed_pct": 1.1,
+  "luma_p90_min": 0.075412,
+  "luma_p90_median": 0.462863,
+  "luma_p90_max": 0.87531,
+  "output_csv": "reports\\decision_engine_test_overexposure.csv"
+}

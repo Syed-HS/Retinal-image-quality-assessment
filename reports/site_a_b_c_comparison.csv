@@ -1,0 +1,4 @@
+site_id,total_images,accept_count,human_review_count,reject_count,reject_rate,automatic_handling_rate,human_review_rate,mean_confidence,false_acceptance_count,false_acceptance_rate,false_rejection_count,false_rejection_rate,baseline_grader_minutes,estimated_grader_minutes_saved
+site_a,61,0,0,61,1.0,0.0,0.0,0.6649,0,0.0,38,1.0,91.5,15.25
+site_b,60,0,0,60,1.0,0.0,0.0,0.6421,0,0.0,32,1.0,90.0,15.0
+site_c,60,0,0,60,1.0,0.0,0.0,0.6683,0,0.0,38,1.0,90.0,15.0

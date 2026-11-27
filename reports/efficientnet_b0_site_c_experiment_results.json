@@ -1,0 +1,36 @@
+{
+  "model": "efficientnet_b0",
+  "simulation_set": "site_c",
+  "best_val_loss": 0.9585,
+  "final_train_loss": 0.6451,
+  "test_accuracy": 0.5414,
+  "macro_precision": 0.5444,
+  "macro_recall": 0.4697,
+  "macro_f1": 0.4581,
+  "reject_class_id": 2,
+  "reject_class_recall": 0.5479,
+  "inference_ms_per_image": 3.956,
+  "model_size_mb": 15.6,
+  "failure_cases_count": 83,
+  "confusion_matrix": [
+    [
+      4,
+      31,
+      1
+    ],
+    [
+      4,
+      54,
+      14
+    ],
+    [
+      1,
+      32,
+      40
+    ]
+  ],
+  "checkpoint_path": "checkpoints\\efficientnet_b0_site_c_3class_best.pt",
+  "loss_history_csv": "reports\\efficientnet_b0_site_c_loss_history.csv",
+  "confusion_matrix_png": "reports\\efficientnet_b0_site_c_confusion_matrix.png",
+  "failure_cases_csv": "reports\\efficientnet_b0_site_c_failure_cases.csv"
+}

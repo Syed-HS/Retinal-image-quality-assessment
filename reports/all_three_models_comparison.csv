@@ -1,0 +1,4 @@
+rank,model,simulation_set,test_accuracy,macro_precision,macro_recall,macro_f1,reject_class_recall,best_val_loss,final_train_loss,inference_ms_per_image,model_size_mb,failure_cases_count,failure_cases_csv
+1,mobilenet_v2,site_a,0.6188,0.5604,0.5334,0.5161,0.7945,0.8162,0.545,,8.74,69,reports\mobilenet_v2_test_incorrect_predictions.csv
+2,efficientnet_b0,site_c,0.5414,0.5444,0.4697,0.4581,0.5479,0.9585,0.6451,3.956,15.6,83,reports\efficientnet_b0_site_c_failure_cases.csv
+3,resnet50,site_b,0.5856,0.4063,0.4878,0.4353,0.6438,0.8371,0.3003,5.435,90.01,75,reports\resnet50_site_b_failure_cases.csv

@@ -1,0 +1,43 @@
+{
+  "model": "mobilenet_v2",
+  "simulation_set": "site_a",
+  "checkpoint": "checkpoints\\mobilenet_v2_3class_best.pt",
+  "fitted_temperature": 1.2763,
+  "temperature_scaling_applied": false,
+  "active_temperature": 1.0,
+  "val_comparison": {
+    "raw_t1": {
+      "ece_10bins": 0.0474,
+      "brier_score": 0.4774,
+      "mean_max_confidence": 0.6629
+    },
+    "fitted_t": {
+      "temperature": 1.2763,
+      "ece_10bins": 0.0495,
+      "brier_score": 0.476,
+      "mean_max_confidence": 0.6202
+    }
+  },
+  "splits": {
+    "val": {
+      "ece_10bins": 0.0474,
+      "brier_score": 0.4774,
+      "mean_max_confidence": 0.6629,
+      "output_csv": "reports\\decision_engine_val_calibrated_probs.csv"
+    },
+    "test": {
+      "raw_t1": {
+        "ece_10bins": 0.0595,
+        "brier_score": 0.472,
+        "mean_max_confidence": 0.6585
+      },
+      "active_t": {
+        "temperature": 1.0,
+        "ece_10bins": 0.0595,
+        "brier_score": 0.472,
+        "mean_max_confidence": 0.6585
+      },
+      "output_csv": "reports\\decision_engine_test_calibrated_probs.csv"
+    }
+  }
+}
