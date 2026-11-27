@@ -15,7 +15,8 @@ from typing import Any
 import numpy as np
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
 import pandas as pd
 
@@ -32,6 +33,8 @@ MAX_UPLOAD_MB = 25.0
 IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 IMAGENET_STD  = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
+STATIC_DIR = Path(__file__).parent / "static"
+
 app = FastAPI(title="OptymEdge Triage API", version="1.0.0")
 
 app.add_middleware(
@@ -40,6 +43,13 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Serve React SPA
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+@app.get("/", include_in_schema=False)
+def serve_spa():
+    return FileResponse(str(STATIC_DIR / "index.html"))
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
