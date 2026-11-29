@@ -1,4 +1,4 @@
-﻿from datetime import datetime
+from datetime import datetime
 from io import BytesIO
 import json
 import html as pyhtml
@@ -104,7 +104,7 @@ def humanize_flag_list(raw_flags: Any) -> str:
 
 
 def build_theme_css() -> str:
-    """OptymEdge Clinical Workspace Design System — Scaled Typography & High-Contrast Surfaces."""
+    """Opt Edge Clinical Workspace Design System — Scaled Typography & High-Contrast Surfaces."""
     return textwrap.dedent("""
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1295,8 +1295,8 @@ def render_sidebar() -> dict[str, Any]:
                 <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
                     <div style="width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg,#17b8be,#087f8c); display:flex; align-items:center; justify-content:center; font-size:20px; color:#fff; font-weight:800; box-shadow:0 4px 12px rgba(0,0,0,0.18);">O</div>
                     <div>
-                      <div style="font-size:0.85rem; font-weight:700; color:#8ceae6; letter-spacing:0.02em;">OptymEdge</div>
-                      <div style="font-size:1.22rem; font-weight:800; color:#ffffff; line-height:1.2;">Clinical Workspace</div>
+                      <div style="display:flex; align-items:baseline; gap:4px; line-height:1;"><span style="font-size:1.55rem; font-weight:800; color:#8ceae6; letter-spacing:-0.02em;">OPT</span><span style="font-size:1.05rem; font-weight:700; color:#ffffff;">Edge</span></div>
+                      <div style="font-size:1.02rem; font-weight:700; color:#ffffff; line-height:1.2;">Clinical Workspace</div>
                     </div>
                 </div>
                 <div style="font-size:0.92rem; color:#d4e5ec; line-height:1.55;">
@@ -1449,7 +1449,7 @@ def render_top_banner(model_bundle: dict[str, Any]) -> None:
             </div>
         </div>
         <div class="oe-header-meta">
-            <span><strong>Platform:</strong> OptymEdge Clinical Workspace</span>
+            <span><strong>Platform:</strong> Opt Edge Clinical Workspace</span>
             <span><strong>Active Model:</strong> {model_name}</span>
             <span><strong>Inference Mode:</strong> {pyhtml.escape(engine_label)}</span>
             <span><strong>Environment:</strong> {workspace}</span>
@@ -2807,7 +2807,7 @@ def render_main(model_bundle: dict[str, Any]) -> None:
 
 def main() -> None:
     st.set_page_config(
-        page_title="OptymEdge · Fundus Triage & Quality Dashboard",
+        page_title="Opt Edge · Fundus Triage & Quality Dashboard",
         page_icon="🩺",
         layout="wide",
         initial_sidebar_state="expanded",

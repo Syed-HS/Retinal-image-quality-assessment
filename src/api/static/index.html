@@ -3,503 +3,1349 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>OptymEdge · Fundus Triage Dashboard</title>
-  <!-- Tailwind CDN -->
+  <title>Opt Edge · Retinal Triage &amp; QA Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23005f75'/%3E%3Cstop offset='100%25' stop-color='%23127a52'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='12' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-weight='bold' font-size='34'%3EO%3C/text%3E%3C/svg%3E"/>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- React 18 -->
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <!-- Babel for JSX in browser -->
+  <script crossorigin src="https://unpkg.com/prop-types@15.8.1/prop-types.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <!-- Recharts (chart library) -->
   <script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap');
-    *{font-family:'DM Sans',system-ui,sans-serif;box-sizing:border-box;}
-    :root{
-      --teal:#005f75;--teal-b:#087f96;--teal-s:#e6f4f6;
-      --ink:#102a38;--ink-s:#334e5c;--muted:#5b727e;
-      --canvas:#f0f4f5;--surface:#fff;--border:#dce6e9;
-      --success:#127a52;--warn:#9c5d0c;--danger:#b02a37;
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap');
+
+    * { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; box-sizing: border-box; }
+    h1, h2, h3, .font-display { font-family: 'Space Grotesk', system-ui, sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+
+    :root {
+      --oe-ink: #102a38;
+      --oe-ink-soft: #334e5c;
+      --oe-muted: #5b727e;
+      --oe-muted-2: #7a8f9a;
+      --oe-teal: #005f75;
+      --oe-teal-bright: #087f96;
+      --oe-teal-soft: #e6f4f6;
+      --oe-canvas: #f3f7f8;
+      --oe-surface: #ffffff;
+      --oe-border: #dce6e9;
+      --oe-border-strong: #c4d4d9;
+      --oe-success: #127a52;
+      --oe-warning: #9c5d0c;
+      --oe-danger: #b02a37;
+
+      /* Light clinical gradients anchored to OE Teal + Success/Semantic tones */
+      --oe-grad-primary: linear-gradient(135deg, #005f75 0%, #087f96 55%, #127a52 100%);
+      --oe-grad-soft: linear-gradient(125deg, #ffffff 0%, #e6f4f6 65%, #e3f5ee 100%);
+      --oe-grad-success: linear-gradient(90deg, #127a52 0%, #199466 100%);
+      --oe-grad-warning: linear-gradient(90deg, #9c5d0c 0%, #c77a14 100%);
+      --oe-grad-danger: linear-gradient(90deg, #b02a37 0%, #d13847 100%);
     }
-    body{background:var(--canvas);color:var(--ink);}
-    ::-webkit-scrollbar{width:6px;height:6px}
-    ::-webkit-scrollbar-track{background:transparent}
-    ::-webkit-scrollbar-thumb{background:#c4d4d9;border-radius:4px}
-    .nav-link{padding:6px 14px;border-radius:8px;font-weight:600;font-size:.85rem;cursor:pointer;transition:background .15s,color .15s;color:var(--muted);}
-    .nav-link.active,.nav-link:hover{background:var(--teal-s);color:var(--teal-b);}
-    .card{background:#fff;border-radius:14px;border:1px solid var(--border);box-shadow:0 2px 10px rgba(16,42,56,.05);}
-    .pill{display:inline-flex;align-items:center;padding:3px 11px;border-radius:999px;font-size:.77rem;font-weight:700;letter-spacing:.02em;}
-    .pill-accept{background:#dcf5ec;color:#127a52;}
-    .pill-review{background:#fff3e0;color:#9c5d0c;}
-    .pill-reject{background:#fde8e8;color:#b02a37;}
-    .pill-neutral{background:#eef3f5;color:#5b727e;}
-    .pill-gradable{background:#dcf5ec;color:#127a52;}
-    .pill-quality{background:#fff3e0;color:#9c5d0c;}
-    .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:9px;font-weight:700;font-size:.87rem;cursor:pointer;transition:all .15s;border:none;outline:none;}
-    .btn-primary{background:var(--teal-b);color:#fff;}
-    .btn-primary:hover{background:var(--teal);}
-    .btn-primary:disabled{background:#a0bec6;cursor:not-allowed;}
-    .btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border);}
-    .btn-ghost:hover{background:var(--teal-s);color:var(--teal-b);}
-    .input{width:100%;padding:9px 14px;border:1px solid var(--border);border-radius:9px;font-size:.9rem;outline:none;transition:border .15s;}
-    .input:focus{border-color:var(--teal-b);}
-    .label{font-size:.8rem;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px;}
-    .metric-block{display:flex;flex-direction:column;gap:2px;}
-    .metric-block .val{font-size:1.6rem;font-weight:800;color:var(--ink);line-height:1.1;}
-    .metric-block .sub{font-size:.8rem;color:var(--muted);}
-    .drop-zone{border:2px dashed var(--border);border-radius:14px;padding:36px 24px;text-align:center;transition:border .2s,background .2s;cursor:pointer;}
-    .drop-zone.over{border-color:var(--teal-b);background:var(--teal-s);}
-    .prob-bar{height:8px;border-radius:4px;transition:width .4s;}
-    @keyframes spin{to{transform:rotate(360deg)}}
-    .spin{animation:spin .8s linear infinite;}
-    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-    .fade-in{animation:fadeIn .25s ease-out;}
-    .sidebar{width:260px;min-height:100vh;background:var(--ink);display:flex;flex-direction:column;padding:0;}
-    .sidebar-brand{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.08);}
-    .sidebar-nav{flex:1;padding:14px 10px;}
-    .sidebar-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;cursor:pointer;transition:background .15s;color:rgba(255,255,255,.65);font-size:.9rem;font-weight:500;margin-bottom:2px;}
-    .sidebar-item:hover{background:rgba(255,255,255,.07);color:#fff;}
-    .sidebar-item.active{background:rgba(8,127,150,.35);color:#8ceae6;font-weight:700;}
-    .sidebar-item svg{flex-shrink:0;}
-    .topbar{height:62px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:16px;position:sticky;top:0;z-index:10;}
-    .data-table{width:100%;border-collapse:collapse;}
-    .data-table th{background:#f5f8f9;font-size:.77rem;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;padding:9px 12px;text-align:left;border-bottom:1px solid var(--border);}
-    .data-table td{padding:10px 12px;font-size:.85rem;border-bottom:1px solid #f0f4f5;vertical-align:middle;}
-    .data-table tr:hover td{background:#f8fbfc;}
-    .conf-gauge{position:relative;display:inline-block;}
-    .fade-slide{animation:fadeIn .3s ease-out;}
+
+    body {
+      background-color: var(--oe-canvas);
+      background-image:
+        radial-gradient(ellipse 75% 45% at 12% -5%, rgba(8, 127, 150, 0.08), transparent 60%),
+        radial-gradient(ellipse 65% 45% at 92% 10%, rgba(18, 122, 82, 0.07), transparent 55%),
+        radial-gradient(ellipse 60% 45% at 50% 105%, rgba(230, 244, 246, 0.9), transparent 60%);
+      background-attachment: fixed;
+      color: var(--oe-ink);
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--oe-canvas); }
+    ::-webkit-scrollbar-thumb { background: var(--oe-border-strong); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--oe-teal-bright); }
+
+    /* Architectural Light Surface Cards */
+    .card {
+      background: var(--oe-surface);
+      border-radius: 10px;
+      border: 1px solid var(--oe-border);
+      box-shadow: 0 4px 16px rgba(16, 42, 56, 0.05), 0 1px 2px rgba(16, 42, 56, 0.04);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card-interactive:hover {
+      transform: translateY(-4px);
+      border-color: var(--oe-teal-bright);
+      box-shadow: 0 14px 28px rgba(0, 95, 117, 0.12), 0 0 0 1px rgba(8, 127, 150, 0.18);
+    }
+
+    /* Sharp Rectangular Status Tags (NO capsule radius) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+    .tag-accept { background: #e3f5ee; color: var(--oe-success); border-color: rgba(18, 122, 82, 0.28); }
+    .tag-review { background: #fdf3e4; color: var(--oe-warning); border-color: rgba(156, 93, 12, 0.28); }
+    .tag-reject { background: #fbe9eb; color: var(--oe-danger); border-color: rgba(176, 42, 55, 0.28); }
+    .tag-neutral { background: var(--oe-canvas); color: var(--oe-ink-soft); border-color: var(--oe-border-strong); }
+
+    /* Sharp Rectangular Buttons (NO capsule buttons) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      border: 1px solid transparent;
+      outline: none;
+      letter-spacing: 0.01em;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary-oe {
+      background: var(--oe-grad-primary);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(0, 95, 117, 0.22);
+    }
+    .btn-primary-oe:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 6px 20px rgba(0, 95, 117, 0.30);
+      transform: translateY(-1px);
+    }
+    .btn-primary-oe:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-ghost {
+      background: var(--oe-surface);
+      color: var(--oe-ink-soft);
+      border: 1px solid var(--oe-border-strong);
+    }
+    .btn-ghost:hover {
+      background: var(--oe-teal-soft);
+      color: var(--oe-teal);
+      border-color: var(--oe-teal-bright);
+    }
+    .btn-ghost.active-tab {
+      background: linear-gradient(135deg, #e6f4f6 0%, #dcf2eb 100%);
+      color: var(--oe-teal);
+      border-color: var(--oe-teal-bright);
+      box-shadow: inset 0 -2px 0 var(--oe-teal);
+    }
+
+    .input {
+      width: 100%;
+      padding: 9px 13px;
+      background: var(--oe-surface);
+      color: var(--oe-ink);
+      border: 1px solid var(--oe-border-strong);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input:focus {
+      border-color: var(--oe-teal-bright);
+      box-shadow: 0 0 0 3px rgba(8, 127, 150, 0.14);
+    }
+
+    .label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--oe-muted);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .drop-zone {
+      border: 2px dashed var(--oe-border-strong);
+      border-radius: 10px;
+      padding: 34px 24px;
+      text-align: center;
+      background: linear-gradient(145deg, #ffffff 0%, #f3f7f8 55%, #e6f4f6 100%);
+      transition: border-color 0.2s, background 0.2s, transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+    }
+    .drop-zone:hover, .drop-zone.over {
+      border-color: var(--oe-teal-bright);
+      background: linear-gradient(145deg, #e6f4f6 0%, #e3f5ee 100%);
+      box-shadow: 0 8px 24px rgba(0, 95, 117, 0.10);
+      transform: translateY(-2px);
+    }
+
+    /* Light Sidebar & Topbar */
+    .sidebar {
+      width: 264px;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #ffffff 0%, #f3f7f8 100%);
+      border-right: 1px solid var(--oe-border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex-shrink: 0;
+    }
+    .sidebar-brand {
+      padding: 22px 20px 18px;
+      border-bottom: 1px solid var(--oe-border);
+      background: linear-gradient(135deg, #ffffff 0%, #e6f4f6 100%);
+    }
+    .sidebar-nav { flex: 1; padding: 14px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      color: var(--oe-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .sidebar-item:hover {
+      background: var(--oe-teal-soft);
+      color: var(--oe-ink);
+    }
+    .sidebar-item.active {
+      background: linear-gradient(90deg, #e6f4f6 0%, #e3f5ee 100%);
+      color: var(--oe-teal);
+      border-color: var(--oe-border-strong);
+      box-shadow: inset 3px 0 0 var(--oe-teal);
+      font-weight: 700;
+    }
+
+    .topbar {
+      min-height: 66px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--oe-border);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 10px 28px;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .mobile-nav-strip {
+      display: none;
+      gap: 6px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .scroll-progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 60;
+      background: transparent;
+      pointer-events: none;
+    }
+    .scroll-progress-bar {
+      height: 100%;
+      background: var(--oe-grad-primary);
+      transition: width 0.08s linear;
+    }
+
+    /* Scroll Reveal Animations */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(22px) scale(0.985);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Table */
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th {
+      background: var(--oe-canvas);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--oe-teal);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--oe-border-strong);
+    }
+    .data-table td {
+      padding: 11px 12px;
+      font-size: 0.84rem;
+      color: var(--oe-ink);
+      border-bottom: 1px solid var(--oe-border);
+      vertical-align: middle;
+    }
+    .data-table tr:hover td { background: var(--oe-teal-soft); }
+
+    /* Responsive Grids */
+    .grid-2-oe { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3-oe { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid-4-oe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .grid-review-oe { display: grid; grid-template-columns: 1fr 400px; gap: 20px; }
+
+    /* Range slider styling */
+    input[type="range"].oe-slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--oe-border-strong);
+      border-radius: 3px;
+      outline: none;
+    }
+    input[type="range"].oe-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: var(--oe-grad-primary);
+      cursor: pointer;
+      border: 1px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(16, 42, 56, 0.25);
+    }
+
+    .text-grad-oe {
+      background: linear-gradient(90deg, #005f75 0%, #087f96 50%, #127a52 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin 0.8s linear infinite; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    .fade-slide { animation: fadeSlide 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @media (max-width: 960px) {
+      .sidebar { display: none; }
+      .mobile-nav-strip { display: flex; }
+      .grid-2-oe, .grid-review-oe { grid-template-columns: 1fr; }
+      .grid-4-oe { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .grid-3-oe, .grid-4-oe { grid-template-columns: 1fr; }
+    }
   </style>
-  <script>
-    tailwind.config={theme:{extend:{colors:{teal:{DEFAULT:'#005f75',bright:'#087f96',soft:'#e6f4f6'}}}}}
-  </script>
 </head>
 <body>
 <div id="root"></div>
 
 <script type="text/babel">
-const {useState, useEffect, useRef, useCallback, useMemo} = React;
-const {BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend} = Recharts;
+const { useState, useEffect, useRef, useCallback, useMemo } = React;
+const RechartsLib = window.Recharts || {};
+const { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } = RechartsLib;
 
-const API = "http://127.0.0.1:8000";
+class ErrorBoundary extends React.Component {
+  constructor(props) { super(props); this.state = { error: null }; }
+  static getDerivedStateFromError(error) { return { error }; }
+  render() {
+    if (this.state.error) {
+      return (
+        <div style={{ padding: 32, maxWidth: 640, margin: "60px auto" }} className="card">
+          <div className="label" style={{ color: "var(--oe-danger)" }}>UI Runtime Error</div>
+          <h2 className="font-display" style={{ marginTop: 4, color: "var(--oe-ink)" }}>Something went wrong rendering Opt Edge</h2>
+          <pre className="font-mono-num" style={{ whiteSpace: "pre-wrap", fontSize: ".8rem", color: "var(--oe-danger)", background: "var(--oe-canvas)", padding: 12, borderRadius: 6, border: "1px solid var(--oe-border)" }}>
+            {String(this.state.error)}
+          </pre>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+const API = window.location.origin.startsWith("http") ? window.location.origin : "http://127.0.0.1:8000";
 
 // ── Utility helpers ───────────────────────────────────────────────────────────
-const pillClass = (val) => {
-  const v = (val||"").toUpperCase();
-  if(["ACCEPT","ACCEPTED","GRADABLE","STABLE","REVIEWED","LOW","LOW_RISK"].includes(v)) return "pill pill-accept";
-  if(["HUMAN_REVIEW","REVIEW","MODERATE","QUALITY_ISSUE","MEDIUM"].includes(v)) return "pill pill-review";
-  if(["REJECT","REJECTED","HIGH","HIGH_RISK","DRIFT","ALERT"].includes(v)) return "pill pill-reject";
-  return "pill pill-neutral";
+const tagClass = (val) => {
+  const v = (val || "").toUpperCase();
+  if (["ACCEPT", "ACCEPTED", "GRADABLE", "STABLE", "REVIEWED", "LOW", "LOW_RISK", "PASS", "PASSED", "TRUE"].includes(v)) return "tag tag-accept";
+  if (["HUMAN_REVIEW", "REVIEW", "MODERATE", "MODERATE_SHIFT", "QUALITY_ISSUE", "MEDIUM", "PENDING"].includes(v)) return "tag tag-review";
+  if (["REJECT", "REJECTED", "HIGH", "HIGH_RISK", "DRIFT", "ALERT", "FAIL", "FAILED", "FALSE"].includes(v)) return "tag tag-reject";
+  return "tag tag-neutral";
 };
 
 const humanize = (s) => {
-  if(!s) return "—";
-  return s.toString().replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+  if (s === null || s === undefined || s === "") return "—";
+  return s.toString().replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
 };
 
-const fmtConf = (n) => n != null ? (n*100).toFixed(1)+"%" : "—";
-const fmtPct  = (n) => n != null ? (n*100).toFixed(0)+"%" : "—";
+const fmtConf = (n) => n != null ? (n * 100).toFixed(1) + "%" : "—";
+const fmtPct  = (n) => n != null ? (n * 100).toFixed(0) + "%" : "—";
+
+// ── Scroll Reveal Hook & Wrapper ──────────────────────────────────────────────
+function Reveal({ children, delay = 0, className = "", style = {} }) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setVisible(true);
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className={`reveal-item ${visible ? "is-visible" : ""} ${className}`}
+      style={{ transitionDelay: `${delay}ms`, ...style }}
+    >
+      {children}
+    </div>
+  );
+}
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
 const Icon = {
   Eye:     (<svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>),
+  Images:  (<svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>),
   Chart:   (<svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>),
   Clip:    (<svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>),
   Gear:    (<svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>),
-  Upload:  (<svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.4 4.6A9 9 0 103.6 15.4"/></svg>),
-  Check:   (<svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>),
+  Upload:  (<svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg>),
+  Check:   (<svg width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>),
   X:       (<svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>),
-  Spin:    (<svg className="spin" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" strokeOpacity=".25"/><path d="M22 12a10 10 0 00-10-10"/></svg>),
+  Spin:    (<svg className="spin" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" strokeOpacity=".25"/><path d="M22 12a10 10 0 00-10-10"/></svg>),
   Alert:   (<svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>),
+  Spark:   (<svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>),
 };
 
 // ── Sidebar ───────────────────────────────────────────────────────────────────
-function Sidebar({page, setPage}) {
+function Sidebar({ page, setPage }) {
   const items = [
-    {id:"triage",   icon:Icon.Eye,   label:"Triage Scanner"},
-    {id:"monitor",  icon:Icon.Chart, label:"Site Monitoring"},
-    {id:"review",   icon:Icon.Clip,  label:"Clinician Review"},
-    {id:"config",   icon:Icon.Gear,  label:"Configuration"},
+    { id: "triage",  icon: Icon.Eye,    label: "Triage Scanner" },
+    { id: "gallery", icon: Icon.Images, label: "Image Gallery" },
+    { id: "monitor", icon: Icon.Chart,  label: "Site Monitoring" },
+    { id: "review",  icon: Icon.Clip,   label: "Clinician Review" },
+    { id: "config",  icon: Icon.Gear,   label: "Configuration" },
   ];
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
-        <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:8}}>
-          <div style={{width:38,height:38,borderRadius:10,background:"linear-gradient(135deg,#17b8be,#087f8c)",display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"'Manrope',sans-serif",fontWeight:800,fontSize:18,color:"#fff"}}>O</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
+          <div style={{
+            width: 40, height: 40, borderRadius: 8,
+            background: "var(--oe-grad-primary)",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            fontFamily: "'Space Grotesk',sans-serif", fontWeight: 700, fontSize: 19, color: "#ffffff",
+            boxShadow: "0 6px 16px rgba(0, 95, 117, 0.24)"
+          }}>O</div>
           <div>
-            <div style={{fontSize:".75rem",fontWeight:700,color:"#8ceae6",letterSpacing:".05em"}}>OptymEdge</div>
-            <div style={{fontSize:"1rem",fontWeight:800,color:"#fff",lineHeight:1.2}}>Clinical Workspace</div>
+            <div className="font-display" style={{ display: "flex", alignItems: "baseline", gap: 4, lineHeight: 1 }}>
+              <span style={{ fontSize: "1.65rem", fontWeight: 800, letterSpacing: "-0.02em", color: "var(--oe-teal)" }}>OPT</span>
+              <span style={{ fontSize: "1.05rem", fontWeight: 700, color: "var(--oe-ink)" }}>Edge</span>
+            </div>
+            <div className="font-display" style={{ fontSize: ".8rem", fontWeight: 700, color: "var(--oe-teal-bright)", letterSpacing: ".06em", textTransform: "uppercase", marginTop: 3 }}>Clinical Workspace</div>
           </div>
         </div>
-        <div style={{fontSize:".8rem",color:"rgba(255,255,255,.5)",lineHeight:1.5}}>Retinal Fundus QA &amp; Triage</div>
+        <div style={{ fontSize: ".78rem", color: "var(--oe-muted)", lineHeight: 1.45 }}>
+          Fundus QA · Clinical Triage
+        </div>
       </div>
+
       <nav className="sidebar-nav">
-        {items.map(it=>(
-          <div key={it.id} className={`sidebar-item${page===it.id?" active":""}`} onClick={()=>setPage(it.id)}>
+        {items.map(it => (
+          <div
+            key={it.id}
+            className={`sidebar-item${page === it.id ? " active" : ""}`}
+            onClick={() => setPage(it.id)}
+          >
             {it.icon}<span>{it.label}</span>
           </div>
         ))}
       </nav>
-      <div style={{padding:"16px 20px",borderTop:"1px solid rgba(255,255,255,.08)",fontSize:".75rem",color:"rgba(255,255,255,.3)"}}>
-        OptymEdge v1.0 · ui-redesign
+
+      <div style={{ padding: "16px 20px", borderTop: "1px solid var(--oe-border)", fontSize: ".74rem", color: "var(--oe-muted-2)" }}>
+        <div style={{ color: "var(--oe-teal)", fontWeight: 700, marginBottom: 2 }}>Opt Edge Light Clinical</div>
+        v2.1 · Full Backend Sync
       </div>
     </aside>
   );
 }
 
 // ── TopBar ────────────────────────────────────────────────────────────────────
-function TopBar({title, subtitle, badge}) {
+function TopBar({ title, subtitle, badge, page, setPage }) {
+  const navItems = [
+    { id: "triage", label: "Scanner" },
+    { id: "gallery", label: "Gallery" },
+    { id: "monitor", label: "Monitor" },
+    { id: "review", label: "Review" },
+    { id: "config", label: "Config" },
+  ];
   return (
-    <div className="topbar">
-      <div style={{flex:1}}>
-        <div style={{fontFamily:"'Manrope',sans-serif",fontWeight:800,fontSize:"1.05rem",color:"var(--ink)"}}>{title}</div>
-        {subtitle && <div style={{fontSize:".8rem",color:"var(--muted)"}}>{subtitle}</div>}
+    <header className="topbar">
+      <div style={{ flex: 1, minWidth: 200 }}>
+        <div className="font-display" style={{ fontWeight: 700, fontSize: "1.12rem", color: "var(--oe-ink)" }}>{title}</div>
+        {subtitle && <div style={{ fontSize: ".78rem", color: "var(--oe-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{subtitle}</div>}
       </div>
-      {badge && <span className="pill pill-accept">{Icon.Check} {badge}</span>}
-      <span style={{fontSize:".8rem",color:"var(--muted)"}}>
-        {new Date().toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}
-      </span>
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        {badge && <span className="tag tag-accept">{Icon.Check} {badge}</span>}
+        <span className="font-mono-num" style={{ fontSize: ".76rem", color: "var(--oe-muted)" }}>
+          {new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
+        </span>
+      </div>
+      {/* Mobile / narrow-screen navigation when sidebar hides at <= 960px */}
+      <div className="mobile-nav-strip">
+        {navItems.map(n => (
+          <button
+            key={n.id}
+            className={`btn btn-ghost ${page === n.id ? "active-tab" : ""}`}
+            style={{ padding: "6px 11px", fontSize: ".76rem", flex: "1 1 auto" }}
+            onClick={() => setPage(n.id)}
+          >{n.label}</button>
+        ))}
+      </div>
+    </header>
+  );
+}
+
+// ── Confidence Bar ────────────────────────────────────────────────────────────
+function ConfBar({ label, value, gradient }) {
+  return (
+    <div style={{ marginBottom: 12 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 5 }}>
+        <span style={{ fontSize: ".82rem", color: "var(--oe-ink-soft)", fontWeight: 600 }}>{label}</span>
+        <span className="font-mono-num" style={{ fontSize: ".82rem", fontWeight: 700, color: "var(--oe-ink)" }}>{fmtPct(value)}</span>
+      </div>
+      <div style={{ height: 9, background: "var(--oe-canvas)", borderRadius: 4, overflow: "hidden", border: "1px solid var(--oe-border)" }}>
+        <div style={{ width: `${(value || 0) * 100}%`, height: "100%", background: gradient, transition: "width .55s cubic-bezier(.22,1,.36,1)" }} />
+      </div>
     </div>
   );
 }
 
-// ── Confidence bar ────────────────────────────────────────────────────────────
-function ConfBar({label, value, color}) {
+function QualityFlags({ flags }) {
+  if (!flags || flags.length === 0) return <span className="tag tag-accept">Gradable</span>;
   return (
-    <div style={{marginBottom:10}}>
-      <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}>
-        <span style={{fontSize:".82rem",color:"var(--ink-s)"}}>{label}</span>
-        <span style={{fontSize:".82rem",fontWeight:700,color:"var(--ink)"}}>{fmtPct(value)}</span>
-      </div>
-      <div style={{height:8,background:"#eef3f5",borderRadius:4,overflow:"hidden"}}>
-        <div className="prob-bar" style={{width:`${(value||0)*100}%`,background:color}}/>
-      </div>
-    </div>
+    <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+      {flags.map(f => <span key={f} className="tag tag-review">{humanize(f)}</span>)}
+    </span>
   );
 }
 
-// ── Quality flag badges ───────────────────────────────────────────────────────
-function QualityFlags({flags}) {
-  if(!flags || flags.length===0) return <span className="pill pill-accept">Gradable</span>;
-  const COLOR = {Q_BLUR:"pill-review",Q_LOW_LIGHT:"pill-review",Q_OVEREXPOSED:"pill-review",Q_LOW_CONTRAST:"pill-neutral"};
-  return (<span style={{display:"flex",gap:6,flexWrap:"wrap"}}>
-    {flags.map(f=><span key={f} className={`pill ${COLOR[f]||"pill-review"}`}>{humanize(f)}</span>)}
-  </span>);
+// ── Lightbox Modal ────────────────────────────────────────────────────────────
+function ImageModal({ item, onClose, onSendToScanner }) {
+  const [boostContrast, setBoostContrast] = useState(false);
+  if (!item) return null;
+
+  return (
+    <div
+      onClick={onClose}
+      style={{
+        position: "fixed", inset: 0, zIndex: 100,
+        background: "rgba(16, 42, 56, 0.45)", backdropFilter: "blur(6px)",
+        display: "flex", alignItems: "center", justifyContent: "center", padding: 24
+      }}
+    >
+      <div
+        className="card fade-slide"
+        onClick={e => e.stopPropagation()}
+        style={{ maxWidth: 880, width: "100%", padding: 24, maxHeight: "90vh", overflowY: "auto", background: "var(--oe-surface)" }}
+      >
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
+          <div>
+            <div className="label">{item.kind === "fundus_scan" ? "Audit Fundus Scan" : "Diagnostic Report Chart"}</div>
+            <h3 className="font-display" style={{ fontSize: "1.25rem", fontWeight: 700, margin: 0, color: "var(--oe-ink)" }}>{item.title}</h3>
+          </div>
+          <button className="btn btn-ghost" onClick={onClose}>{Icon.X} Close</button>
+        </div>
+
+        <div style={{ background: "var(--oe-canvas)", borderRadius: 8, padding: 14, border: "1px solid var(--oe-border)", textAlign: "center", marginBottom: 16 }}>
+          <img
+            src={`${API}${item.url}`}
+            alt={item.title}
+            style={{
+              maxHeight: "55vh", maxWidth: "100%", margin: "0 auto", borderRadius: 6,
+              filter: boostContrast ? "contrast(1.35) brightness(1.12)" : "none",
+              transition: "filter 0.2s ease"
+            }}
+          />
+        </div>
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", justifyContent: "space-between" }}>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+            {item.triage_decision && <span className={tagClass(item.triage_decision)}>{humanize(item.triage_decision)}</span>}
+            {item.reason_code && <span className="tag tag-neutral">{humanize(item.reason_code)}</span>}
+            {item.confidence != null && <span className="tag tag-review">Conf {fmtConf(item.confidence)}</span>}
+            {item.y_true != null && <span className="tag tag-neutral">True C{item.y_true} → Pred C{item.y_pred}</span>}
+            {item.description && <span style={{ fontSize: ".85rem", color: "var(--oe-ink-soft)" }}>{item.description}</span>}
+          </div>
+
+          <div style={{ display: "flex", gap: 8 }}>
+            <button
+              className={`btn btn-ghost ${boostContrast ? "active-tab" : ""}`}
+              onClick={() => setBoostContrast(v => !v)}
+            >
+              {boostContrast ? "Reset Contrast" : "Enhance Contrast"}
+            </button>
+            {item.kind === "fundus_scan" && onSendToScanner && (
+              <button className="btn btn-primary-oe" onClick={() => { onSendToScanner(item); onClose(); }}>
+                {Icon.Spark} Analyze in Scanner
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
 // PAGE 1: Triage Scanner
 // ══════════════════════════════════════════════════════════════════════════════
-function TriagePage() {
+function TriagePage({ pendingSample, clearPendingSample, onOpenGallery }) {
   const [model, setModel] = useState("default_triage_model");
   const [dragging, setDragging] = useState(false);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [err, setErr] = useState(null);
-  const fileRef = useRef();
   const [config, setConfig] = useState(null);
+  const [samples, setSamples] = useState([]);
+  const [blendPct, setBlendPct] = useState(50);
+  const [viewMode, setViewMode] = useState("split");
+  const fileRef = useRef();
 
-  useEffect(()=>{
-    fetch(`${API}/config`).then(r=>r.json()).then(setConfig).catch(()=>{});
-  },[]);
+  useEffect(() => {
+    fetch(`${API}/config`).then(r => r.ok ? r.json() : null).then(d => d && setConfig(d)).catch(() => {});
+    fetch(`${API}/gallery`).then(r => r.ok ? r.json() : null).then(d => d && setSamples(d.fundus_scans || [])).catch(() => {});
+  }, []);
 
   const handleFile = useCallback(async (file) => {
-    if(!file) return;
+    if (!file) return;
     setErr(null); setResult(null); setLoading(true);
     const fd = new FormData();
     fd.append("file", file);
     fd.append("model_name", model);
     try {
-      const r = await fetch(`${API}/analyze`, {method:"POST", body:fd});
+      const r = await fetch(`${API}/analyze`, { method: "POST", body: fd });
       const data = await r.json();
-      if(!r.ok) throw new Error(data.detail||"Server error");
+      if (!r.ok) throw new Error(data.detail || "Server error");
       setResult(data);
-    } catch(e) {
+    } catch (e) {
       setErr(e.message);
     } finally {
       setLoading(false);
     }
   }, [model]);
 
+  const analyzeSampleCard = useCallback(async (item) => {
+    try {
+      setLoading(true); setErr(null);
+      const res = await fetch(`${API}${item.url}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      const file = new File([blob], item.filename || "sample.png", { type: blob.type || "image/png" });
+      await handleFile(file);
+    } catch (e) {
+      setErr("Could not load sample image: " + e.message);
+      setLoading(false);
+    }
+  }, [handleFile]);
+
+  useEffect(() => {
+    if (pendingSample) {
+      analyzeSampleCard(pendingSample);
+      clearPendingSample();
+    }
+  }, [pendingSample, analyzeSampleCard, clearPendingSample]);
+
   const onDrop = (e) => {
     e.preventDefault(); setDragging(false);
     handleFile(e.dataTransfer.files[0]);
   };
 
-  const triageColor = {ACCEPT:"#127a52", HUMAN_REVIEW:"#9c5d0c", REJECT:"#b02a37"};
-  const triageBg    = {ACCEPT:"#dcf5ec", HUMAN_REVIEW:"#fff3e0", REJECT:"#fde8e8"};
+  const triageMeta = {
+    ACCEPT: { color: "var(--oe-success)", bg: "linear-gradient(135deg, #ffffff 0%, #e3f5ee 100%)", border: "rgba(18, 122, 82, 0.35)" },
+    HUMAN_REVIEW: { color: "var(--oe-warning)", bg: "linear-gradient(135deg, #ffffff 0%, #fdf3e4 100%)", border: "rgba(156, 93, 12, 0.35)" },
+    REJECT: { color: "var(--oe-danger)", bg: "linear-gradient(135deg, #ffffff 0%, #fbe9eb 100%)", border: "rgba(176, 42, 55, 0.38)" },
+  };
   const td = result?.triage?.triage_decision;
+  const tm = triageMeta[td] || { color: "var(--oe-ink)", bg: "var(--oe-surface)", border: "var(--oe-border)" };
+  const defects = result?.heatmap_summary?.region_defects || [];
 
   return (
-    <div className="fade-slide" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20,height:"100%"}}>
-      {/* ── Left column: upload + image ── */}
-      <div style={{display:"flex",flexDirection:"column",gap:16}}>
-        {/* Model selector */}
-        <div className="card" style={{padding:"16px 20px"}}>
-          <div style={{display:"flex",alignItems:"center",gap:16,flexWrap:"wrap"}}>
-            <div style={{flex:1}}>
-              <div className="label">Active Triage Model</div>
-              <select className="input" style={{width:"auto",minWidth:220}} value={model} onChange={e=>setModel(e.target.value)}>
-                {(config?.models||["default_triage_model","model_v1","model_v2"]).map(m=>(
-                  <option key={m} value={m}>{humanize(m)}</option>
-                ))}
-              </select>
-            </div>
-            {config && <div style={{textAlign:"right"}}>
-              <div className="label">Accept Threshold</div>
-              <div style={{fontSize:"1.1rem",fontWeight:700,color:"var(--teal-b)"}}>{fmtPct(config.thresholds.accept_threshold)}</div>
-            </div>}
-            {config && <div style={{textAlign:"right"}}>
-              <div className="label">Review Threshold</div>
-              <div style={{fontSize:"1.1rem",fontWeight:700,color:"#9c5d0c"}}>{fmtPct(config.thresholds.review_threshold)}</div>
-            </div>}
+    <div className="fade-slide" style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+      <Reveal>
+        <div className="card" style={{
+          padding: "22px 26px",
+          background: "var(--oe-grad-soft)",
+          borderColor: "var(--oe-border-strong)",
+          display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 16
+        }}>
+          <div>
+            <div className="label" style={{ color: "var(--oe-teal)" }}>Live Retinal Diagnostics</div>
+            <h2 className="font-display" style={{ fontSize: "1.55rem", fontWeight: 700, margin: "2px 0 4px", color: "var(--oe-ink)" }}>
+              Automated <span className="text-grad-oe">Fundus Quality &amp; Triage</span>
+            </h2>
+            <p style={{ margin: 0, fontSize: ".86rem", color: "var(--oe-ink-soft)" }}>
+              Drop a retinal scan or pick a sample audit image below to inspect quality gates, quadrant anomaly heatmaps, and routing confidence.
+            </p>
           </div>
+          <button className="btn btn-primary-oe" onClick={() => fileRef.current?.click()}>
+            {Icon.Upload} Upload Fundus Scan
+          </button>
+        </div>
+      </Reveal>
+
+      <div className="grid-2-oe">
+        {/* Left column */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <Reveal delay={60}>
+            <div className="card" style={{ padding: "16px 20px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+                <div style={{ flex: 1 }}>
+                  <div className="label">Active Triage Model</div>
+                  <select className="input" style={{ minWidth: 200 }} value={model} onChange={e => setModel(e.target.value)}>
+                    {(config?.models || ["default_triage_model", "mobilenet_v2", "efficientnet_b0", "resnet50"]).map(m => (
+                      <option key={m} value={m}>{humanize(m)}</option>
+                    ))}
+                  </select>
+                </div>
+                {config && (
+                  <div style={{ textAlign: "right" }}>
+                    <div className="label">Accept Floor</div>
+                    <div className="font-mono-num" style={{ fontSize: "1.1rem", fontWeight: 700, color: "var(--oe-success)" }}>{fmtPct(config.thresholds.accept_threshold)}</div>
+                  </div>
+                )}
+                {config && (
+                  <div style={{ textAlign: "right" }}>
+                    <div className="label">Review Floor</div>
+                    <div className="font-mono-num" style={{ fontSize: "1.1rem", fontWeight: 700, color: "var(--oe-warning)" }}>{fmtPct(config.thresholds.review_threshold)}</div>
+                  </div>
+                )}
+              </div>
+              {config?.active_inference_mode && (
+                <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--oe-border)", display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: ".78rem" }}>
+                  <span style={{ color: "var(--oe-muted)" }}>Inference Engine:</span>
+                  <span className={config.active_inference_mode === "pytorch_checkpoint" ? "tag tag-accept" : "tag tag-review"}>
+                    {humanize(config.active_inference_mode)}
+                  </span>
+                </div>
+              )}
+            </div>
+          </Reveal>
+
+          <Reveal delay={110}>
+            <div
+              className={`drop-zone${dragging ? " over" : ""}`}
+              onDragOver={e => { e.preventDefault(); setDragging(true); }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={onDrop}
+              onClick={() => fileRef.current.click()}
+            >
+              <input ref={fileRef} type="file" accept=".png,.jpg,.jpeg" style={{ display: "none" }}
+                onChange={e => handleFile(e.target.files[0])} />
+              <div style={{
+                width: 52, height: 52, margin: "0 auto 12px", borderRadius: 8,
+                background: "var(--oe-grad-primary)", display: "flex", alignItems: "center", justifyContent: "center", color: "#ffffff",
+                boxShadow: "0 6px 16px rgba(0, 95, 117, 0.22)"
+              }}>{Icon.Eye}</div>
+              <div className="font-display" style={{ fontWeight: 700, fontSize: "1.05rem", color: "var(--oe-ink)", marginBottom: 4 }}>
+                Drop a fundus image here
+              </div>
+              <div style={{ fontSize: ".83rem", color: "var(--oe-muted)" }}>
+                or click to browse · PNG, JPG, JPEG · up to 25 MB
+              </div>
+              {loading && (
+                <div style={{ marginTop: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, color: "var(--oe-teal-bright)", fontWeight: 700 }}>
+                  {Icon.Spin} Running triage pipeline…
+                </div>
+              )}
+            </div>
+          </Reveal>
+
+          {err && (
+            <div style={{ background: "#fbe9eb", border: "1px solid rgba(176, 42, 55, 0.35)", borderRadius: 8, padding: "12px 16px", color: "var(--oe-danger)", display: "flex", gap: 8, alignItems: "center" }}>
+              {Icon.Alert}<span>{err}</span>
+            </div>
+          )}
+
+          {result && (
+            <Reveal delay={60}>
+              <div className="card" style={{ padding: 18 }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+                  <div className="label" style={{ margin: 0 }}>Scan &amp; Heatmap Inspector</div>
+                  <div style={{ display: "flex", gap: 6 }}>
+                    <button className={`btn btn-ghost ${viewMode === "split" ? "active-tab" : ""}`} style={{ padding: "5px 10px", fontSize: ".75rem" }} onClick={() => setViewMode("split")}>Split View</button>
+                    <button className={`btn btn-ghost ${viewMode === "blend" ? "active-tab" : ""}`} style={{ padding: "5px 10px", fontSize: ".75rem" }} onClick={() => setViewMode("blend")}>Interactive Blend</button>
+                  </div>
+                </div>
+
+                {viewMode === "split" ? (
+                  <div className="grid-2-oe" style={{ gap: 12 }}>
+                    <div>
+                      <div className="label" style={{ marginBottom: 6 }}>Original Scan</div>
+                      <img src={`data:image/png;base64,${result.thumbnail_b64}`} style={{ width: "100%", borderRadius: 8, border: "1px solid var(--oe-border)" }} alt="scan" />
+                    </div>
+                    <div>
+                      <div className="label" style={{ marginBottom: 6 }}>Anomaly Heatmap</div>
+                      <img src={`data:image/png;base64,${result.heatmap_b64}`} style={{ width: "100%", borderRadius: 8, border: "1px solid var(--oe-border)" }} alt="heatmap" />
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <div style={{ position: "relative", borderRadius: 8, overflow: "hidden", border: "1px solid var(--oe-border)" }}>
+                      <img src={`data:image/png;base64,${result.thumbnail_b64}`} style={{ width: "100%", display: "block" }} alt="base" />
+                      <img src={`data:image/png;base64,${result.heatmap_b64}`} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: blendPct / 100 }} alt="overlay" />
+                    </div>
+                    <div style={{ marginTop: 10 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: ".76rem", color: "var(--oe-muted)", marginBottom: 4 }}>
+                        <span>Original (0%)</span>
+                        <span style={{ color: "var(--oe-teal)", fontWeight: 700 }}>Heatmap Overlay: {blendPct}%</span>
+                        <span>Heatmap (100%)</span>
+                      </div>
+                      <input type="range" min="0" max="100" value={blendPct} onChange={e => setBlendPct(Number(e.target.value))} className="oe-slider" />
+                    </div>
+                  </div>
+                )}
+
+                <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <QualityFlags flags={result.preprocessing.quality_flags} />
+                  {result.heatmap_summary && (
+                    <>
+                      <span className="tag tag-neutral font-mono-num">Peak Anomaly {result.heatmap_summary.peak_anomaly_score}</span>
+                      <span className="tag tag-neutral font-mono-num">Mean Anomaly {result.heatmap_summary.mean_anomaly_score}</span>
+                    </>
+                  )}
+                </div>
+
+                {defects.length > 0 && (
+                  <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid var(--oe-border)" }}>
+                    <div className="label" style={{ marginBottom: 8 }}>Quadrant Defect Indicators</div>
+                    <div className="grid-2-oe" style={{ gap: 8 }}>
+                      {defects.map(d => (
+                        <div key={d.region} style={{ background: "var(--oe-canvas)", border: "1px solid var(--oe-border)", borderRadius: 6, padding: "8px 10px" }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", fontSize: ".78rem", fontWeight: 700 }}>
+                            <span>{d.region}</span>
+                            <span className="font-mono-num" style={{ color: "var(--oe-warning)" }}>Score {d.anomaly_score}</span>
+                          </div>
+                          <div style={{ fontSize: ".74rem", color: "var(--oe-muted)", marginTop: 2 }}>
+                            {d.indicators.join(" · ")} (Luma {d.mean_luma})
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </Reveal>
+          )}
         </div>
 
-        {/* Drop zone */}
-        <div
-          className={`drop-zone${dragging?" over":""}`}
-          onDragOver={e=>{e.preventDefault();setDragging(true)}}
-          onDragLeave={()=>setDragging(false)}
-          onDrop={onDrop}
-          onClick={()=>fileRef.current.click()}
-        >
-          <input ref={fileRef} type="file" accept=".png,.jpg,.jpeg" style={{display:"none"}}
-            onChange={e=>handleFile(e.target.files[0])}/>
-          <div style={{fontSize:36,marginBottom:8}}>🩺</div>
-          <div style={{fontWeight:700,color:"var(--ink)",marginBottom:4}}>Drop a fundus image here</div>
-          <div style={{fontSize:".85rem",color:"var(--muted)"}}>or click to select · PNG, JPG, JPEG · up to 25 MB</div>
-          {loading && <div style={{marginTop:12,display:"flex",alignItems:"center",justifyContent:"center",gap:8,color:"var(--teal-b)",fontWeight:600}}>
-            {Icon.Spin} Analyzing…
-          </div>}
+        {/* Right column */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          {!result && !loading && (
+            <Reveal delay={140} style={{ flex: 1, display: "flex" }}>
+              <div className="card" style={{ padding: 36, textAlign: "center", flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
+                <div style={{
+                  width: 64, height: 64, borderRadius: 10,
+                  background: "var(--oe-teal-soft)", border: "1px solid var(--oe-border-strong)",
+                  display: "flex", alignItems: "center", justifyContent: "center", color: "var(--oe-teal)"
+                }}>{Icon.Eye}</div>
+                <div className="font-display" style={{ fontWeight: 700, fontSize: "1.1rem", color: "var(--oe-ink)" }}>Awaiting Scan Input</div>
+                <div style={{ fontSize: ".86rem", color: "var(--oe-muted)", maxWidth: 310, lineHeight: 1.5 }}>
+                  Upload a fundus image or click any sample audit scan card below to run live quality gating, quadrant analysis, and visit persistence.
+                </div>
+              </div>
+            </Reveal>
+          )}
+
+          {result && (<>
+            <Reveal>
+              <div className="card" style={{ padding: "22px 24px", background: tm.bg, border: `1px solid ${tm.border}` }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
+                  <div className="label" style={{ color: tm.color, margin: 0 }}>Triage Decision</div>
+                  <span className={tagClass(td)}>{humanize(td)}</span>
+                </div>
+                <div className="font-display" style={{ fontSize: "2.1rem", fontWeight: 700, color: tm.color, lineHeight: 1.1, marginBottom: 10 }}>
+                  {humanize(td)}
+                </div>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  {(result.triage.reason_codes || []).map(r => (
+                    <span key={r} className="tag tag-neutral">{humanize(r)}</span>
+                  ))}
+                </div>
+              </div>
+            </Reveal>
+
+            <Reveal delay={70}>
+              <div className="card" style={{ padding: "18px 20px" }}>
+                <div className="label" style={{ marginBottom: 12 }}>Diagnostic Classification</div>
+                <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginBottom: 16 }}>
+                  <div className="font-display" style={{ fontSize: "1.3rem", fontWeight: 700, color: "var(--oe-ink)" }}>{result.prediction.pred_label}</div>
+                  <span className="font-mono-num" style={{ fontSize: "1rem", fontWeight: 700, color: "var(--oe-teal-bright)" }}>{fmtConf(result.prediction.max_confidence)}</span>
+                </div>
+                <ConfBar label="Non-Referable (Class 0)" value={result.prediction.class_probabilities.class_0} gradient="var(--oe-grad-success)" />
+                <ConfBar label="Referable / Review (Class 1)" value={result.prediction.class_probabilities.class_1} gradient="var(--oe-grad-warning)" />
+                <ConfBar label="Reject / Ungradable (Class 2)" value={result.prediction.class_probabilities.class_2} gradient="var(--oe-grad-danger)" />
+              </div>
+            </Reveal>
+
+            <Reveal delay={120}>
+              <div className="card" style={{ padding: "16px 20px" }}>
+                <div className="label" style={{ marginBottom: 12 }}>Image Quality Metrics</div>
+                <div className="grid-3-oe">
+                  {[
+                    { l: "Quality Status", v: humanize(result.preprocessing.quality_class) },
+                    { l: "Mean Luma", v: result.preprocessing.mean_luma },
+                    { l: "Std Contrast", v: result.preprocessing.std_luma },
+                    { l: "Sharpness", v: result.preprocessing.sharpness },
+                    { l: "Resolution", v: `${result.preprocessing.original_size[0]}×${result.preprocessing.original_size[1]}` },
+                    { l: "Inference", v: result.inference_mode === "pytorch_checkpoint" ? "PyTorch" : "Heuristic" },
+                  ].map(m => (
+                    <div key={m.l} style={{ background: "var(--oe-canvas)", borderRadius: 6, padding: "10px 12px", border: "1px solid var(--oe-border)" }}>
+                      <div className="label">{m.l}</div>
+                      <div className="font-mono-num" style={{ fontSize: ".96rem", fontWeight: 700, color: "var(--oe-ink)" }}>{m.v}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </Reveal>
+
+            <Reveal delay={160}>
+              <div className="card" style={{ padding: "14px 18px" }}>
+                <div className="label" style={{ marginBottom: 6 }}>Persisted Assessment Session</div>
+                <div className="font-mono-num" style={{ display: "flex", gap: 14, flexWrap: "wrap", fontSize: ".78rem", color: "var(--oe-ink-soft)" }}>
+                  <span><b>Visit ID:</b> {result.visit_id}</span>
+                  <span><b>File:</b> {result.image_name}</span>
+                  <span><b>Model:</b> {humanize(result.model_name)}</span>
+                </div>
+              </div>
+            </Reveal>
+          </>)}
         </div>
-
-        {/* Error */}
-        {err && <div style={{background:"#fde8e8",border:"1px solid #f5c6c6",borderRadius:10,padding:"12px 16px",color:"#b02a37",display:"flex",gap:8,alignItems:"center"}}>
-          {Icon.Alert}<span>{err}</span>
-        </div>}
-
-        {/* Thumbnail + heatmap */}
-        {result && (
-          <div className="card fade-in" style={{padding:16}}>
-            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
-              <div>
-                <div className="label" style={{marginBottom:6}}>Original Scan</div>
-                <img src={`data:image/png;base64,${result.thumbnail_b64}`} style={{width:"100%",borderRadius:9,border:"1px solid var(--border)"}} alt="scan"/>
-              </div>
-              <div>
-                <div className="label" style={{marginBottom:6}}>Anomaly Heatmap</div>
-                <img src={`data:image/png;base64,${result.heatmap_b64}`} style={{width:"100%",borderRadius:9,border:"1px solid var(--border)"}} alt="heatmap"/>
-              </div>
-            </div>
-            <div style={{marginTop:10,display:"flex",gap:8,flexWrap:"wrap"}}>
-              <QualityFlags flags={result.preprocessing.quality_flags}/>
-              <span className="pill pill-neutral">Luma {result.preprocessing.mean_luma}</span>
-              <span className="pill pill-neutral">Sharpness {result.preprocessing.sharpness}</span>
-            </div>
-          </div>
-        )}
       </div>
 
-      {/* ── Right column: results ── */}
-      <div style={{display:"flex",flexDirection:"column",gap:16}}>
-        {!result && !loading && (
-          <div className="card" style={{padding:32,textAlign:"center",flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:12}}>
-            <div style={{fontSize:48}}>📤</div>
-            <div style={{fontWeight:700,fontSize:"1.05rem",color:"var(--ink)"}}>Awaiting scan upload</div>
-            <div style={{fontSize:".88rem",color:"var(--muted)",maxWidth:280}}>Upload a retinal fundus image to see the triage decision, class probabilities, and quality analysis.</div>
-          </div>
-        )}
-
-        {result && (<>
-          {/* Triage decision hero */}
-          <div className="card fade-in" style={{padding:"22px 24px",background:triageBg[td]||"#fff",border:`1px solid ${triageColor[td]||"var(--border)"}33`}}>
-            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:4}}>
-              <div className="label" style={{color:triageColor[td]}}>Triage Decision</div>
-              <span className={pillClass(td)} style={{fontSize:".85rem",padding:"5px 16px"}}>{humanize(td)}</span>
+      {/* Display Cards Strip for Present Audit Images */}
+      {samples.length > 0 && (
+        <Reveal delay={150}>
+          <div className="card" style={{ padding: "20px 22px" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
+              <div>
+                <div className="label" style={{ color: "var(--oe-teal)" }}>Dataset Audit Scans Present</div>
+                <div className="font-display" style={{ fontSize: "1.1rem", fontWeight: 700, color: "var(--oe-ink)" }}>Quick-Test Retinal Image Cards</div>
+              </div>
+              <button className="btn btn-ghost" onClick={onOpenGallery}>
+                {Icon.Images} Open Full Image Gallery ({samples.length} Scans + Charts)
+              </button>
             </div>
-            <div style={{fontSize:"2rem",fontWeight:800,color:triageColor[td]||"var(--ink)",lineHeight:1.1,marginBottom:8}}>
-              {humanize(td)}
-            </div>
-            <div style={{fontSize:".85rem",color:"var(--ink-s)",display:"flex",gap:6,flexWrap:"wrap"}}>
-              {(result.triage.reason_codes||[]).map(r=>(
-                <span key={r} className="pill pill-neutral" style={{fontSize:".78rem"}}>{humanize(r)}</span>
-              ))}
-            </div>
-          </div>
-
-          {/* Prediction */}
-          <div className="card fade-in" style={{padding:"18px 20px"}}>
-            <div className="label" style={{marginBottom:14}}>Diagnostic Classification</div>
-            <div style={{display:"flex",alignItems:"baseline",gap:10,marginBottom:16}}>
-              <div style={{fontSize:"1.4rem",fontWeight:800,color:"var(--ink)"}}>{result.prediction.pred_label}</div>
-              <span style={{fontSize:"1rem",fontWeight:700,color:"var(--teal-b)"}}>{fmtConf(result.prediction.max_confidence)} conf.</span>
-            </div>
-            <ConfBar label="Non-Referable (Class 0)" value={result.prediction.class_probabilities.class_0} color="#127a52"/>
-            <ConfBar label="Referable / Review (Class 1)" value={result.prediction.class_probabilities.class_1} color="#9c5d0c"/>
-            <ConfBar label="Reject / Ungradable (Class 2)" value={result.prediction.class_probabilities.class_2} color="#b02a37"/>
-          </div>
-
-          {/* Quality metrics row */}
-          <div className="card fade-in" style={{padding:"16px 20px"}}>
-            <div className="label" style={{marginBottom:12}}>Image Quality Metrics</div>
-            <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12}}>
-              {[
-                {l:"Quality Status", v:humanize(result.preprocessing.quality_class)},
-                {l:"Mean Luminance", v:result.preprocessing.mean_luma},
-                {l:"Sharpness Score", v:result.preprocessing.sharpness},
-              ].map(m=>(
-                <div key={m.l} style={{background:"#f8fbfc",borderRadius:9,padding:"12px 14px"}}>
-                  <div className="label">{m.l}</div>
-                  <div style={{fontSize:"1.2rem",fontWeight:800,color:"var(--ink)"}}>{m.v}</div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(195px, 1fr))", gap: 14 }}>
+              {samples.map(s => (
+                <div key={s.id} className="card card-interactive" style={{ padding: 10, display: "flex", flexDirection: "column", gap: 8 }}>
+                  <div style={{ position: "relative", borderRadius: 6, overflow: "hidden", aspectRatio: "1", background: "var(--oe-canvas)", border: "1px solid var(--oe-border)" }}>
+                    <img src={`${API}${s.url}`} alt={s.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                    <span className="tag tag-neutral font-mono-num" style={{ position: "absolute", top: 6, left: 6, background: "rgba(255,255,255,0.92)" }}>
+                      #{s.rank}
+                    </span>
+                  </div>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <span className="font-mono-num" style={{ fontSize: ".8rem", fontWeight: 700, color: "var(--oe-ink)" }}>{s.title}</span>
+                    <span className="font-mono-num" style={{ fontSize: ".75rem", color: "var(--oe-teal)", fontWeight: 700 }}>{fmtConf(s.confidence)}</span>
+                  </div>
+                  <button className="btn btn-primary-oe" style={{ width: "100%", padding: "7px 10px", fontSize: ".76rem" }} onClick={() => analyzeSampleCard(s)}>
+                    {Icon.Spark} Run in Scanner
+                  </button>
                 </div>
               ))}
             </div>
           </div>
-
-          {/* Model & session info */}
-          <div className="card fade-in" style={{padding:"14px 18px"}}>
-            <div style={{display:"flex",gap:16,flexWrap:"wrap",fontSize:".82rem",color:"var(--muted)"}}>
-              <span><b>Model:</b> {humanize(result.model_name)}</span>
-              <span><b>File:</b> {result.image_name}</span>
-              <span><b>Visit:</b> {result.visit_id?.slice(0,20)}…</span>
-            </div>
-          </div>
-        </>)}
-      </div>
+        </Reveal>
+      )}
     </div>
   );
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
-// PAGE 2: Site Monitoring
+// PAGE 2: Image Gallery (Display Cards for All Images Present)
+// ══════════════════════════════════════════════════════════════════════════════
+function GalleryPage({ onSendToScanner }) {
+  const [data, setData] = useState({ fundus_scans: [], diagnostic_charts: [] });
+  const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState(null);
+  const [tab, setTab] = useState("all");
+  const [query, setQuery] = useState("");
+  const [activeItem, setActiveItem] = useState(null);
+
+  useEffect(() => {
+    fetch(`${API}/gallery`)
+      .then(async r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then(d => { setData(d); setLoading(false); })
+      .catch(e => { setErr(e.message); setLoading(false); });
+  }, []);
+
+  const items = useMemo(() => {
+    let list = [];
+    if (tab === "all" || tab === "fundus") list = list.concat(data.fundus_scans || []);
+    if (tab === "all" || tab === "charts") list = list.concat(data.diagnostic_charts || []);
+    if (query.trim()) {
+      const q = query.toLowerCase();
+      list = list.filter(i =>
+        (i.title || "").toLowerCase().includes(q) ||
+        (i.filename || "").toLowerCase().includes(q) ||
+        (i.reason_code || "").toLowerCase().includes(q) ||
+        (i.description || "").toLowerCase().includes(q)
+      );
+    }
+    return list;
+  }, [data, tab, query]);
+
+  if (loading) {
+    return <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 220, gap: 10, color: "var(--oe-muted)" }}>{Icon.Spin} Loading image assets…</div>;
+  }
+
+  return (
+    <div className="fade-slide" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+      {err && (
+        <div style={{ background: "#fbe9eb", border: "1px solid rgba(176, 42, 55, 0.35)", borderRadius: 8, padding: "12px 16px", color: "var(--oe-danger)", display: "flex", gap: 8, alignItems: "center" }}>
+          {Icon.Alert}<span>Failed to load gallery: {err}</span>
+        </div>
+      )}
+
+      <Reveal>
+        <div className="card" style={{ padding: "18px 22px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 14 }}>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {[
+              { id: "all", label: `All Images (${(data.fundus_scans?.length || 0) + (data.diagnostic_charts?.length || 0)})` },
+              { id: "fundus", label: `Fundus Audit Scans (${data.fundus_scans?.length || 0})` },
+              { id: "charts", label: `Diagnostic Charts (${data.diagnostic_charts?.length || 0})` },
+            ].map(t => (
+              <button
+                key={t.id}
+                className={`btn btn-ghost ${tab === t.id ? "active-tab" : ""}`}
+                onClick={() => setTab(t.id)}
+              >{t.label}</button>
+            ))}
+          </div>
+          <div style={{ minWidth: 240 }}>
+            <input
+              className="input"
+              placeholder="Filter by name, reason code, chart…"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+            />
+          </div>
+        </div>
+      </Reveal>
+
+      {items.length === 0 ? (
+        <div className="card" style={{ padding: 40, textAlign: "center", color: "var(--oe-muted)" }}>
+          No matching images found in <code>reports/</code>.
+        </div>
+      ) : (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 18 }}>
+          {items.map((item, idx) => (
+            <Reveal key={item.id} delay={Math.min(idx * 45, 360)}>
+              <div
+                className="card card-interactive"
+                style={{ overflow: "hidden", display: "flex", flexDirection: "column", height: "100%", cursor: "pointer" }}
+                onClick={() => setActiveItem(item)}
+              >
+                <div style={{
+                  position: "relative",
+                  aspectRatio: item.kind === "fundus_scan" ? "4 / 3" : "16 / 10",
+                  background: "var(--oe-canvas)",
+                  overflow: "hidden",
+                  borderBottom: "1px solid var(--oe-border)"
+                }}>
+                  <img
+                    src={`${API}${item.url}`}
+                    alt={item.title}
+                    style={{ width: "100%", height: "100%", objectFit: item.kind === "fundus_scan" ? "cover" : "contain", padding: item.kind === "fundus_scan" ? 0 : 8 }}
+                  />
+                  <span className="tag tag-neutral" style={{ position: "absolute", top: 10, left: 10, background: "rgba(255,255,255,0.92)" }}>
+                    {item.kind === "fundus_scan" ? `Rank #${item.rank}` : "Report Chart"}
+                  </span>
+                  {item.triage_decision && (
+                    <span className={tagClass(item.triage_decision)} style={{ position: "absolute", top: 10, right: 10 }}>
+                      {humanize(item.triage_decision)}
+                    </span>
+                  )}
+                </div>
+
+                <div style={{ padding: "14px 16px", display: "flex", flexDirection: "column", gap: 8, flex: 1 }}>
+                  <div className="font-display" style={{ fontWeight: 700, fontSize: "1rem", color: "var(--oe-ink)" }}>{item.title}</div>
+                  {item.description && (
+                    <div style={{ fontSize: ".8rem", color: "var(--oe-muted)", lineHeight: 1.45, flex: 1 }}>{item.description}</div>
+                  )}
+                  {item.kind === "fundus_scan" && (
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 2 }}>
+                      <span className="tag tag-review font-mono-num">Conf {fmtConf(item.confidence)}</span>
+                      <span className="tag tag-neutral">{humanize(item.reason_code)}</span>
+                      <span className="tag tag-neutral font-mono-num">T{item.y_true} → P{item.y_pred}</span>
+                    </div>
+                  )}
+                  <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                    <button
+                      className="btn btn-ghost"
+                      style={{ flex: 1, padding: "7px 10px", fontSize: ".76rem" }}
+                      onClick={(e) => { e.stopPropagation(); setActiveItem(item); }}
+                    >Inspect</button>
+                    {item.kind === "fundus_scan" && (
+                      <button
+                        className="btn btn-primary-oe"
+                        style={{ flex: 1, padding: "7px 10px", fontSize: ".76rem" }}
+                        onClick={(e) => { e.stopPropagation(); onSendToScanner(item); }}
+                      >Analyze</button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      )}
+
+      <ImageModal item={activeItem} onClose={() => setActiveItem(null)} onSendToScanner={onSendToScanner} />
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// PAGE 3: Site Monitoring
 // ══════════════════════════════════════════════════════════════════════════════
 function MonitorPage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [err, setErr] = useState(null);
+  const [chartMetricMode, setChartMetricMode] = useState("rates"); // "rates" | "counts"
+  const [logSiteFilter, setLogSiteFilter] = useState("ALL");
 
-  useEffect(()=>{
-    fetch(`${API}/monitoring`).then(r=>r.json()).then(d=>{setData(d);setLoading(false);}).catch(()=>setLoading(false));
-  },[]);
-
-  if(loading) return <div style={{display:"flex",alignItems:"center",justifyContent:"center",height:200,gap:10,color:"var(--muted)"}}>{Icon.Spin} Loading monitoring data…</div>;
+  useEffect(() => {
+    fetch(`${API}/monitoring`)
+      .then(async r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then(d => { setData(d); setLoading(false); })
+      .catch(e => { setErr(e.message); setLoading(false); });
+  }, []);
 
   const drift = data?.drift || {};
   const sites = drift.site_drift_comparisons || [];
   const alerts = drift.reject_rate_alerts || [];
   const timeSaved = drift.grader_time_summary;
+  const SITE_COLORS = { site_a: "var(--oe-teal)", site_b: "var(--oe-warning)", site_c: "var(--oe-danger)" };
 
-  const SITE_COLORS = {"site_a":"#087f96","site_b":"#9c5d0c","site_c":"#b02a37"};
-  const driftStatus = (s) => {
-    if(s==="STABLE") return "pill-accept";
-    if(s==="MODERATE_SHIFT") return "pill-review";
-    return "pill-reject";
-  };
+  const chartData = useMemo(() => {
+    return (data?.site_comparison || []).map(row => ({
+      ...row,
+      site_label: (row.site_id || "").toUpperCase(),
+      reject_rate_pct: Number(((row.reject_rate || 0) * 100).toFixed(1)),
+      mean_conf_pct: Number(((row.mean_confidence || 0) * 100).toFixed(1)),
+      false_rej_pct: Number(((row.false_rejection_rate || 0) * 100).toFixed(1)),
+    }));
+  }, [data]);
+
+  const filteredLog = useMemo(() => {
+    const logs = data?.prediction_log || [];
+    const subset = logSiteFilter === "ALL" ? logs : logs.filter(r => r.site_id === logSiteFilter);
+    return subset.slice(0, 25);
+  }, [data, logSiteFilter]);
+
+  if (loading) return <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 200, gap: 10, color: "var(--oe-muted)" }}>{Icon.Spin} Loading monitoring data…</div>;
 
   return (
-    <div className="fade-slide" style={{display:"flex",flexDirection:"column",gap:20}}>
-      {/* KPI strip */}
-      <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:16}}>
-        {[
-          {l:"Sites Monitored", v:sites.length, sub:"active scanner sites"},
-          {l:"Stable Sites",    v:sites.filter(s=>s.drift_status==="STABLE").length, sub:"no significant drift"},
-          {l:"Reject Alerts",   v:alerts.length, sub:"high reject rate sites"},
-          {l:"Est. Time Saved", v:timeSaved ? `${timeSaved.total_estimated_minutes_saved.toFixed(0)} min` : "—", sub:"vs manual grading baseline"},
-        ].map(k=>(
-          <div key={k.l} className="card" style={{padding:"18px 20px"}}>
-            <div className="label">{k.l}</div>
-            <div style={{fontSize:"1.8rem",fontWeight:800,color:"var(--ink)",lineHeight:1}}>{k.v}</div>
-            <div style={{fontSize:".8rem",color:"var(--muted)",marginTop:4}}>{k.sub}</div>
-          </div>
-        ))}
-      </div>
-
-      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20}}>
-        {/* Site drift table */}
-        <div className="card" style={{padding:"18px 20px"}}>
-          <div style={{fontWeight:700,fontSize:".95rem",marginBottom:14,color:"var(--ink)"}}>Site Drift Comparison</div>
-          {sites.length===0 ? <div style={{color:"var(--muted)",fontSize:".88rem"}}>No drift data available yet.</div> : (
-            <table className="data-table" style={{width:"100%"}}>
-              <thead><tr>
-                <th>Site</th><th>Conf. Δ</th><th>TVD</th><th>Status</th>
-              </tr></thead>
-              <tbody>
-                {sites.map(s=>(
-                  <tr key={s.site_id}>
-                    <td><b style={{color:SITE_COLORS[s.site_id]||"var(--ink)"}}>{s.site_id?.toUpperCase()}</b></td>
-                    <td>{s.confidence_delta?.toFixed(4)}</td>
-                    <td>{s.pred_class_tvd?.toFixed(4)}</td>
-                    <td><span className={`pill ${driftStatus(s.drift_status)}`}>{humanize(s.drift_status)}</span></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
-
-        {/* Reject rate alerts */}
-        <div className="card" style={{padding:"18px 20px"}}>
-          <div style={{fontWeight:700,fontSize:".95rem",marginBottom:14,color:"var(--ink)"}}>Reject Rate Alerts</div>
-          {alerts.length===0 ? (
-            <div style={{display:"flex",alignItems:"center",gap:8,color:"#127a52",fontWeight:600}}>{Icon.Check} All sites within normal reject thresholds.</div>
-          ) : (
-            <div style={{display:"flex",flexDirection:"column",gap:10}}>
-              {alerts.map(a=>(
-                <div key={a.site_id} style={{background:"#fde8e8",borderRadius:9,padding:"12px 14px",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-                  <div>
-                    <div style={{fontWeight:700,color:"#b02a37"}}>{a.site_id?.toUpperCase()} · {humanize(a.alert_type)}</div>
-                    <div style={{fontSize:".8rem",color:"#b02a37",marginTop:2}}>Reject rate: {fmtPct(a.reject_rate)} · Threshold: {fmtPct(a.alert_high)}</div>
-                  </div>
-                  <span className="pill pill-reject">{humanize(a.severity)}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Site comparison chart */}
-      {data?.site_comparison?.length > 0 && (
-        <div className="card" style={{padding:"18px 20px"}}>
-          <div style={{fontWeight:700,fontSize:".95rem",marginBottom:14}}>Site A/B/C — Metric Comparison</div>
-          <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={data.site_comparison.slice(0,20)} margin={{left:0,right:0,top:4,bottom:4}}>
-              <XAxis dataKey="site_id" tick={{fontSize:12}}/>
-              <YAxis tick={{fontSize:12}}/>
-              <Tooltip/>
-              {Object.keys(data.site_comparison[0]).filter(k=>k!=="site_id"&&typeof data.site_comparison[0][k]==="number").slice(0,3).map((k,i)=>(
-                <Bar key={k} dataKey={k} fill={["#087f96","#9c5d0c","#127a52"][i]} radius={[4,4,0,0]}/>
-              ))}
-            </BarChart>
-          </ResponsiveContainer>
+    <div className="fade-slide" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+      {err && (
+        <div style={{ background: "#fbe9eb", border: "1px solid rgba(176, 42, 55, 0.35)", borderRadius: 8, padding: "12px 16px", color: "var(--oe-danger)", display: "flex", gap: 8, alignItems: "center" }}>
+          {Icon.Alert}<span>Failed to load monitoring data: {err}</span>
         </div>
       )}
 
-      {/* Grader time summary */}
-      {timeSaved && (
-        <div className="card" style={{padding:"18px 20px"}}>
-          <div style={{fontWeight:700,fontSize:".95rem",marginBottom:14}}>Grader Time Savings Estimate</div>
-          <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:12}}>
-            {[
-              {l:"Manual Baseline", v:`${timeSaved.manual_baseline_sec_per_image}s/image`},
-              {l:"Auto-Accept Time", v:`${timeSaved.auto_accept_sec_per_image}s/image`},
-              {l:"Baseline Total", v:`${timeSaved.total_baseline_minutes.toFixed(0)} min`},
-              {l:"Estimated Saved", v:`${timeSaved.total_estimated_minutes_saved.toFixed(0)} min`, highlight:true},
-            ].map(m=>(
-              <div key={m.l} style={{background:m.highlight?"#dcf5ec":"#f8fbfc",borderRadius:9,padding:"12px 14px"}}>
-                <div className="label">{m.l}</div>
-                <div style={{fontSize:"1.1rem",fontWeight:800,color:m.highlight?"#127a52":"var(--ink)"}}>{m.v}</div>
-              </div>
-            ))}
+      <div className="grid-4-oe">
+        {[
+          { l: "Sites Monitored", v: sites.length, sub: "active scanner sites", accent: "var(--oe-teal)" },
+          { l: "Stable Sites", v: sites.filter(s => s.drift_status === "STABLE").length, sub: "no significant drift", accent: "var(--oe-success)" },
+          { l: "Reject Alerts", v: alerts.length, sub: "high reject rate sites", accent: "var(--oe-danger)" },
+          { l: "Est. Time Saved", v: timeSaved ? `${timeSaved.total_estimated_minutes_saved.toFixed(0)} min` : "—", sub: "vs manual baseline", accent: "var(--oe-teal-bright)" },
+        ].map((k, i) => (
+          <Reveal key={k.l} delay={i * 60}>
+            <div className="card card-interactive" style={{ padding: "18px 20px" }}>
+              <div className="label">{k.l}</div>
+              <div className="font-mono-num" style={{ fontSize: "1.85rem", fontWeight: 700, color: k.accent, lineHeight: 1.1 }}>{k.v}</div>
+              <div style={{ fontSize: ".78rem", color: "var(--oe-muted)", marginTop: 5 }}>{k.sub}</div>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+
+      <div className="grid-2-oe">
+        <Reveal delay={100}>
+          <div className="card" style={{ padding: "18px 20px", height: "100%" }}>
+            <div className="font-display" style={{ fontWeight: 700, fontSize: "1rem", marginBottom: 14, color: "var(--oe-ink)" }}>Site Drift Comparison</div>
+            {sites.length === 0 ? <div style={{ color: "var(--oe-muted)" }}>No drift data available.</div> : (
+              <table className="data-table">
+                <thead><tr><th>Site</th><th>Conf. Δ</th><th>TVD</th><th>Status</th></tr></thead>
+                <tbody>
+                  {sites.map(s => (
+                    <tr key={s.site_id}>
+                      <td><b className="font-mono-num" style={{ color: SITE_COLORS[s.site_id] || "var(--oe-ink)" }}>{s.site_id?.toUpperCase()}</b></td>
+                      <td className="font-mono-num">{s.confidence_delta?.toFixed(4)}</td>
+                      <td className="font-mono-num">{s.pred_class_tvd?.toFixed(4)}</td>
+                      <td><span className={tagClass(s.drift_status)}>{humanize(s.drift_status)}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
-        </div>
+        </Reveal>
+
+        <Reveal delay={150}>
+          <div className="card" style={{ padding: "18px 20px", height: "100%" }}>
+            <div className="font-display" style={{ fontWeight: 700, fontSize: "1rem", marginBottom: 14, color: "var(--oe-ink)" }}>Reject Rate Alerts</div>
+            {alerts.length === 0 ? (
+              <div style={{ display: "flex", alignItems: "center", gap: 8, color: "var(--oe-success)", fontWeight: 600 }}>{Icon.Check} All sites within normal thresholds.</div>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {alerts.map(a => (
+                  <div key={a.site_id} style={{ background: "#fbe9eb", border: "1px solid rgba(176, 42, 55, 0.25)", borderRadius: 8, padding: "12px 14px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                    <div>
+                      <div style={{ fontWeight: 700, color: "var(--oe-danger)" }}>{a.site_id?.toUpperCase()} · {humanize(a.alert_type)}</div>
+                      <div className="font-mono-num" style={{ fontSize: ".78rem", color: "var(--oe-ink-soft)", marginTop: 2 }}>
+                        Reject rate: {fmtPct(a.reject_rate)} · Threshold: {fmtPct(a.alert_high)}
+                      </div>
+                    </div>
+                    <span className="tag tag-reject">{humanize(a.severity)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </Reveal>
+      </div>
+
+      {chartData.length > 0 && ResponsiveContainer && BarChart && (
+        <Reveal delay={180}>
+          <div className="card" style={{ padding: "18px 20px" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10, marginBottom: 14 }}>
+              <div className="font-display" style={{ fontWeight: 700, fontSize: "1rem", color: "var(--oe-ink)" }}>
+                Site A / B / C — {chartMetricMode === "rates" ? "Rates & Mean Confidence (%)" : "Triage Decision Counts"}
+              </div>
+              <div style={{ display: "flex", gap: 6 }}>
+                <button className={`btn btn-ghost ${chartMetricMode === "rates" ? "active-tab" : ""}`} style={{ padding: "5px 11px", fontSize: ".76rem" }} onClick={() => setChartMetricMode("rates")}>Rates (%)</button>
+                <button className={`btn btn-ghost ${chartMetricMode === "counts" ? "active-tab" : ""}`} style={{ padding: "5px 11px", fontSize: ".76rem" }} onClick={() => setChartMetricMode("counts")}>Counts</button>
+              </div>
+            </div>
+            <ResponsiveContainer width="100%" height={250}>
+              <BarChart data={chartData} margin={{ left: 0, right: 0, top: 8, bottom: 4 }}>
+                <CartesianGrid stroke="#dce6e9" vertical={false} />
+                <XAxis dataKey="site_label" tick={{ fontSize: 12, fill: "#5b727e" }} />
+                <YAxis tick={{ fontSize: 12, fill: "#5b727e" }} />
+                <Tooltip contentStyle={{ background: "#ffffff", border: "1px solid #c4d4d9", borderRadius: 6, color: "#102a38" }} />
+                {Legend && <Legend />}
+                {chartMetricMode === "rates" ? (
+                  <>
+                    <Bar dataKey="reject_rate_pct" name="Reject Rate (%)" fill="#b02a37" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="mean_conf_pct" name="Mean Confidence (%)" fill="#087f96" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="false_rej_pct" name="False Reject Rate (%)" fill="#9c5d0c" radius={[4, 4, 0, 0]} />
+                  </>
+                ) : (
+                  <>
+                    <Bar dataKey="accept_count" name="Accept" fill="#127a52" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="human_review_count" name="Human Review" fill="#9c5d0c" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="reject_count" name="Reject" fill="#b02a37" radius={[4, 4, 0, 0]} />
+                  </>
+                )}
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </Reveal>
+      )}
+
+      {timeSaved && (
+        <Reveal delay={200}>
+          <div className="card" style={{ padding: "18px 20px" }}>
+            <div className="font-display" style={{ fontWeight: 700, fontSize: "1rem", marginBottom: 14, color: "var(--oe-ink)" }}>Grader Time Savings Breakdown</div>
+            <div className="grid-4-oe">
+              {[
+                { l: "Manual Baseline", v: `${timeSaved.manual_baseline_sec_per_image}s / img` },
+                { l: "Auto-Accept Time", v: `${timeSaved.auto_accept_sec_per_image}s / img` },
+                { l: "Baseline Total", v: `${timeSaved.total_baseline_minutes.toFixed(1)} min` },
+                { l: "Estimated Saved", v: `${timeSaved.total_estimated_minutes_saved.toFixed(1)} min`, highlight: true },
+              ].map(m => (
+                <div key={m.l} style={{ background: m.highlight ? "#e3f5ee" : "var(--oe-canvas)", borderRadius: 8, padding: "12px 14px", border: `1px solid ${m.highlight ? "rgba(18,122,82,0.3)" : "var(--oe-border)"}` }}>
+                  <div className="label">{m.l}</div>
+                  <div className="font-mono-num" style={{ fontSize: "1.12rem", fontWeight: 700, color: m.highlight ? "var(--oe-success)" : "var(--oe-ink)" }}>{m.v}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+      )}
+
+      {(data?.prediction_log?.length || 0) > 0 && (
+        <Reveal delay={220}>
+          <div className="card" style={{ padding: "18px 20px" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10, marginBottom: 14 }}>
+              <div>
+                <div className="font-display" style={{ fontWeight: 700, fontSize: "1rem", color: "var(--oe-ink)" }}>Recent Site Prediction Log</div>
+                <div style={{ fontSize: ".78rem", color: "var(--oe-muted)" }}>Showing top 25 of {data.prediction_log.length} logged test samples</div>
+              </div>
+              <div style={{ display: "flex", gap: 6 }}>
+                {["ALL", "site_a", "site_b", "site_c"].map(s => (
+                  <button key={s} className={`btn btn-ghost ${logSiteFilter === s ? "active-tab" : ""}`} style={{ padding: "5px 10px", fontSize: ".74rem" }} onClick={() => setLogSiteFilter(s)}>
+                    {s === "ALL" ? "All Sites" : s.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div style={{ overflowX: "auto" }}>
+              <table className="data-table">
+                <thead>
+                  <tr><th>Image ID</th><th>Site</th><th>True</th><th>Pred</th><th>Confidence</th><th>Decision</th></tr>
+                </thead>
+                <tbody>
+                  {filteredLog.map((r, i) => (
+                    <tr key={`${r.image_id}_${i}`}>
+                      <td className="font-mono-num">{r.image_id}</td>
+                      <td className="font-mono-num">{r.site_id?.toUpperCase()}</td>
+                      <td className="font-mono-num">C{r.y_true_3c}</td>
+                      <td className="font-mono-num">C{r.y_pred_3c}</td>
+                      <td className="font-mono-num">{fmtConf(r.max_confidence)}</td>
+                      <td><span className={tagClass(r.triage_decision)}>{humanize(r.triage_decision)}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </Reveal>
       )}
     </div>
   );
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
-// PAGE 3: Clinician Review
+// PAGE 4: Clinician Review
 // ══════════════════════════════════════════════════════════════════════════════
 function ReviewPage() {
   const [records, setRecords] = useState([]);
@@ -508,175 +1354,247 @@ function ReviewPage() {
   const [override, setOverride] = useState("ACCEPT");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(null);
+  const [feedback, setFeedback] = useState(null); // { ok: bool, text: string }
   const [filter, setFilter] = useState("PENDING");
+  const [decisionFilter, setDecisionFilter] = useState("");
 
-  const load = useCallback(()=>{
+  const load = useCallback(() => {
     setLoading(true);
-    fetch(`${API}/history?limit=200&status=${filter}`)
-      .then(r=>r.json()).then(d=>{setRecords(d.records||[]);setLoading(false);}).catch(()=>setLoading(false));
-  },[filter]);
+    const params = new URLSearchParams({ limit: "200" });
+    if (filter) params.set("status", filter);
+    if (decisionFilter) params.set("decision", decisionFilter);
+    fetch(`${API}/history?${params.toString()}`)
+      .then(async r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then(d => { setRecords(d.records || []); setLoading(false); })
+      .catch(e => { setFeedback({ ok: false, text: `Failed to load queue: ${e.message}` }); setLoading(false); });
+  }, [filter, decisionFilter]);
 
-  useEffect(()=>{load();},[load]);
+  useEffect(() => { load(); }, [load]);
+
+  const selectRecord = useCallback((rec) => {
+    setSelected(rec);
+    setOverride(rec.clinician_override || rec.triage_decision || "ACCEPT");
+    setNotes(rec.clinician_notes || "");
+    setFeedback(null);
+  }, []);
 
   const submitReview = async () => {
-    if(!selected) return;
+    if (!selected) return;
     setSubmitting(true);
-    const fd = new FormData();
-    fd.append("override", override);
-    fd.append("notes", notes);
-    const r = await fetch(`${API}/review/${selected.visit_id}`,{method:"POST",body:fd});
-    const d = await r.json();
-    setSubmitting(false);
-    if(d.ok){setSubmitted(selected.visit_id);setSelected(null);setNotes("");load();}
+    setFeedback(null);
+    try {
+      const fd = new FormData();
+      fd.append("override", override);
+      fd.append("notes", notes);
+      const r = await fetch(`${API}/review/${encodeURIComponent(selected.visit_id)}`, { method: "POST", body: fd });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.detail || `HTTP ${r.status}`);
+      setFeedback({ ok: true, text: `Review saved for ${selected.image_name || selected.visit_id} (${humanize(override)}) and synced to review log.` });
+      setSelected(null);
+      setNotes("");
+      load();
+    } catch (e) {
+      setFeedback({ ok: false, text: `Failed to submit review: ${e.message}` });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const priority = records.filter(r=>r.triage_decision==="REJECT");
-  const normal   = records.filter(r=>r.triage_decision!=="REJECT");
+  const priority = records.filter(r => r.triage_decision === "REJECT");
+  const normal = records.filter(r => r.triage_decision !== "REJECT");
 
   return (
-    <div className="fade-slide" style={{display:"grid",gridTemplateColumns:"1fr 380px",gap:20,height:"100%"}}>
-      {/* ── Queue ── */}
-      <div style={{display:"flex",flexDirection:"column",gap:16,minHeight:0}}>
-        {/* Filter tabs */}
-        <div className="card" style={{padding:"12px 16px",display:"flex",gap:8,alignItems:"center"}}>
-          <span style={{fontWeight:700,fontSize:".9rem",marginRight:6}}>Queue:</span>
-          {["PENDING","REVIEWED",""].map(f=>(
-            <button key={f} className={`btn btn-ghost`} style={filter===f?{background:"var(--teal-s)",color:"var(--teal-b)",borderColor:"var(--teal-b)"}:{}} onClick={()=>{setFilter(f);setSelected(null);}}>
-              {f||"All"}
-            </button>
-          ))}
-          <button className="btn btn-ghost" style={{marginLeft:"auto"}} onClick={load}>{loading?Icon.Spin:"↻ Refresh"}</button>
+    <div className="fade-slide" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      {feedback && (
+        <div style={{
+          background: feedback.ok ? "#e3f5ee" : "#fbe9eb",
+          border: `1px solid ${feedback.ok ? "rgba(18,122,82,0.35)" : "rgba(176,42,55,0.35)"}`,
+          color: feedback.ok ? "var(--oe-success)" : "var(--oe-danger)",
+          borderRadius: 8, padding: "11px 16px",
+          display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, fontWeight: 600, fontSize: ".85rem"
+        }}>
+          <span style={{ display: "flex", alignItems: "center", gap: 8 }}>{feedback.ok ? Icon.Check : Icon.Alert} {feedback.text}</span>
+          <button className="btn btn-ghost" style={{ padding: "4px 9px", fontSize: ".74rem" }} onClick={() => setFeedback(null)}>Dismiss</button>
         </div>
+      )}
 
-        {/* Priority queue */}
-        {priority.length>0 && (
-          <div className="card" style={{padding:"14px 16px"}}>
-            <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:12}}>
-              <div style={{fontWeight:700,fontSize:".9rem",color:"#b02a37"}}>⚠ Priority Review — Rejected</div>
-              <span className="pill pill-reject">{priority.length}</span>
-            </div>
-            <div style={{display:"flex",flexDirection:"column",gap:6,maxHeight:280,overflowY:"auto"}}>
-              {priority.map(rec=>(
-                <QueueRow key={rec.visit_id} rec={rec} selected={selected} setSelected={setSelected}/>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Normal queue */}
-        <div className="card" style={{flex:1,padding:"14px 16px",minHeight:0}}>
-          <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:12}}>
-            <div style={{fontWeight:700,fontSize:".9rem"}}>Review Queue</div>
-            <span className="pill pill-neutral">{normal.length}</span>
-          </div>
-          {loading ? <div style={{textAlign:"center",color:"var(--muted)",padding:24,display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>{Icon.Spin}Loading…</div>
-          : normal.length===0 ? <div style={{textAlign:"center",color:"var(--muted)",padding:24}}>No records found for this filter.</div>
-          : (<div style={{display:"flex",flexDirection:"column",gap:6,maxHeight:420,overflowY:"auto"}}>
-              {normal.map(rec=>(<QueueRow key={rec.visit_id} rec={rec} selected={selected} setSelected={setSelected}/>))}
-            </div>)}
-        </div>
-      </div>
-
-      {/* ── Detail panel ── */}
-      <div className="card" style={{padding:"20px 20px",display:"flex",flexDirection:"column",gap:14}}>
-        {!selected ? (
-          <div style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:10,color:"var(--muted)"}}>
-            <div style={{fontSize:36}}>👆</div>
-            <div style={{fontWeight:600}}>Select a scan to review</div>
-          </div>
-        ) : (<>
-          <div style={{fontWeight:800,fontSize:".95rem",color:"var(--ink)"}}>Clinician Sign-Off</div>
-          {/* Image preview — load from API if exists */}
-          <div style={{background:"#f0f4f5",borderRadius:9,aspectRatio:"1",display:"flex",alignItems:"center",justifyContent:"center",color:"var(--muted)",fontSize:".85rem"}}>
-            <div style={{textAlign:"center"}}>
-              <div style={{fontSize:32,marginBottom:4}}>🖼</div>
-              <div>{selected.image_name}</div>
-            </div>
-          </div>
-          {/* Key metrics */}
-          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
-            {[
-              {l:"Triage",    v:humanize(selected.triage_decision),   cls:pillClass(selected.triage_decision)},
-              {l:"Confidence",v:fmtConf(selected.confidence)},
-              {l:"Quality",   v:humanize(selected.quality_class),     cls:pillClass(selected.quality_class)},
-              {l:"Model",     v:humanize(selected.model_name)},
-            ].map(m=>(
-              <div key={m.l} style={{background:"#f8fbfc",borderRadius:8,padding:"9px 12px"}}>
-                <div className="label">{m.l}</div>
-                {m.cls ? <span className={m.cls}>{m.v}</span>
-                       : <div style={{fontSize:".95rem",fontWeight:700}}>{m.v}</div>}
-              </div>
+      <div className="grid-review-oe">
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div className="card" style={{ padding: "12px 16px", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+            <span style={{ fontWeight: 700, fontSize: ".86rem", marginRight: 4, color: "var(--oe-ink)" }}>Status:</span>
+            {["PENDING", "REVIEWED", ""].map(f => (
+              <button key={f || "ALL"} className={`btn btn-ghost ${filter === f ? "active-tab" : ""}`} style={{ padding: "6px 11px", fontSize: ".78rem" }} onClick={() => { setFilter(f); setSelected(null); }}>
+                {f || "All"}
+              </button>
             ))}
+            <select className="input" style={{ width: "auto", minWidth: 145, padding: "6px 10px", fontSize: ".8rem" }} value={decisionFilter} onChange={e => { setDecisionFilter(e.target.value); setSelected(null); }}>
+              <option value="">All Decisions</option>
+              <option value="REJECT">Reject Only</option>
+              <option value="HUMAN_REVIEW">Human Review</option>
+              <option value="ACCEPT">Accept Only</option>
+            </select>
+            <button className="btn btn-ghost" style={{ marginLeft: "auto", padding: "6px 12px", fontSize: ".78rem" }} onClick={load}>{loading ? Icon.Spin : "↻ Refresh"}</button>
           </div>
-          {/* Flags */}
-          <div>
-            <div className="label">Quality Flags</div>
-            <QualityFlags flags={selected.quality_flags}/>
+
+          {priority.length > 0 && (
+            <div className="card" style={{ padding: "14px 16px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+                <div style={{ fontWeight: 700, fontSize: ".9rem", color: "var(--oe-danger)" }}>Priority Review — Rejected</div>
+                <span className="tag tag-reject">{priority.length}</span>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 280, overflowY: "auto" }}>
+                {priority.map(rec => <QueueRow key={rec.visit_id} rec={rec} selected={selected} onSelect={selectRecord} />)}
+              </div>
+            </div>
+          )}
+
+          <div className="card" style={{ padding: "14px 16px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+              <div style={{ fontWeight: 700, fontSize: ".9rem", color: "var(--oe-ink)" }}>Review Queue</div>
+              <span className="tag tag-neutral">{normal.length}</span>
+            </div>
+            {loading ? <div style={{ textAlign: "center", color: "var(--oe-muted)", padding: 24 }}>{Icon.Spin} Loading…</div>
+            : normal.length === 0 ? <div style={{ textAlign: "center", color: "var(--oe-muted)", padding: 24 }}>No records found for this filter.</div>
+            : <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 420, overflowY: "auto" }}>
+                {normal.map(rec => <QueueRow key={rec.visit_id} rec={rec} selected={selected} onSelect={selectRecord} />)}
+              </div>}
           </div>
-          {/* Override */}
-          <div>
-            <div className="label">Clinician Override</div>
-            <div style={{display:"flex",gap:8,marginTop:4}}>
-              {["ACCEPT","HUMAN_REVIEW","REJECT"].map(o=>(
-                <button key={o} className="btn" style={{flex:1,justifyContent:"center",
-                  background:override===o?(o==="ACCEPT"?"#dcf5ec":o==="REJECT"?"#fde8e8":"#fff3e0"):"#f0f4f5",
-                  color:override===o?(o==="ACCEPT"?"#127a52":o==="REJECT"?"#b02a37":"#9c5d0c"):"var(--muted)",
-                  border:`2px solid ${override===o?(o==="ACCEPT"?"#127a52":o==="REJECT"?"#b02a37":"#9c5d0c"):"transparent"}`,
-                  fontSize:".78rem"
-                }} onClick={()=>setOverride(o)}>{humanize(o)}</button>
+        </div>
+
+        <div className="card" style={{ padding: 20, display: "flex", flexDirection: "column", gap: 14, height: "fit-content" }}>
+          {!selected ? (
+            <div style={{ padding: "48px 16px", textAlign: "center", color: "var(--oe-muted)" }}>
+              <div className="font-display" style={{ fontWeight: 700, color: "var(--oe-ink)", marginBottom: 4 }}>Select a scan to review</div>
+              <div style={{ fontSize: ".82rem" }}>Choose any pending or reviewed visit from the queue to inspect the scan and submit sign-off.</div>
+            </div>
+          ) : (<>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div className="font-display" style={{ fontWeight: 700, fontSize: "1rem", color: "var(--oe-ink)" }}>Clinician Sign-Off</div>
+              <span className={tagClass(selected.review_status)}>{humanize(selected.review_status)}</span>
+            </div>
+
+            {selected.image_url ? (
+              <div style={{ background: "var(--oe-canvas)", borderRadius: 8, padding: 8, border: "1px solid var(--oe-border)", textAlign: "center" }}>
+                <img src={`${API}${selected.image_url}`} alt={selected.image_name} style={{ width: "100%", maxHeight: 220, objectFit: "contain", borderRadius: 6 }} />
+                <div className="font-mono-num" style={{ fontSize: ".76rem", color: "var(--oe-muted)", marginTop: 6 }}>{selected.image_name}</div>
+              </div>
+            ) : (
+              <div style={{ background: "var(--oe-canvas)", borderRadius: 8, padding: 18, border: "1px solid var(--oe-border)", textAlign: "center" }}>
+                <div className="font-mono-num" style={{ fontSize: ".85rem", fontWeight: 700, color: "var(--oe-ink)" }}>{selected.image_name}</div>
+                <div style={{ fontSize: ".74rem", color: "var(--oe-muted)", marginTop: 4 }}>Preview unavailable ({selected.visit_id})</div>
+              </div>
+            )}
+
+            <div className="grid-2-oe" style={{ gap: 8 }}>
+              {[
+                { l: "Triage", v: humanize(selected.triage_decision), cls: tagClass(selected.triage_decision) },
+                { l: "Confidence", v: fmtConf(selected.confidence) },
+                { l: "Quality", v: humanize(selected.quality_class), cls: tagClass(selected.quality_class) },
+                { l: "Model", v: humanize(selected.model_name) },
+              ].map(m => (
+                <div key={m.l} style={{ background: "var(--oe-canvas)", borderRadius: 6, padding: "9px 12px", border: "1px solid var(--oe-border)" }}>
+                  <div className="label">{m.l}</div>
+                  {m.cls ? <span className={m.cls}>{m.v}</span> : <div className="font-mono-num" style={{ fontSize: ".9rem", fontWeight: 700, color: "var(--oe-ink)" }}>{m.v}</div>}
+                </div>
               ))}
             </div>
-          </div>
-          {/* Notes */}
-          <div>
-            <div className="label">Clinical Notes</div>
-            <textarea className="input" rows={3} placeholder="Optional clinical notes…" value={notes} onChange={e=>setNotes(e.target.value)} style={{resize:"vertical"}}/>
-          </div>
-          <button className="btn btn-primary" style={{width:"100%",justifyContent:"center"}} onClick={submitReview} disabled={submitting}>
-            {submitting?Icon.Spin : Icon.Check} {submitting?"Submitting…":"Submit Review"}
-          </button>
-          {submitted && <div style={{color:"#127a52",fontWeight:600,textAlign:"center",fontSize:".85rem"}}>{Icon.Check} Review submitted!</div>}
-        </>)}
+
+            {selected.class_probabilities && (
+              <div style={{ background: "var(--oe-canvas)", borderRadius: 6, padding: "9px 12px", border: "1px solid var(--oe-border)" }}>
+                <div className="label">Class Probabilities</div>
+                <div className="font-mono-num" style={{ display: "flex", justifyContent: "space-between", fontSize: ".78rem", color: "var(--oe-ink-soft)" }}>
+                  <span>C0: <b>{fmtConf(selected.class_probabilities.class_0)}</b></span>
+                  <span>C1: <b>{fmtConf(selected.class_probabilities.class_1)}</b></span>
+                  <span>C2: <b>{fmtConf(selected.class_probabilities.class_2)}</b></span>
+                </div>
+              </div>
+            )}
+
+            <div>
+              <div className="label">Quality &amp; Reason Codes</div>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                <QualityFlags flags={selected.quality_flags} />
+                {(selected.reason_codes || []).map(c => <span key={c} className="tag tag-neutral">{humanize(c)}</span>)}
+              </div>
+            </div>
+
+            {selected.review_status === "REVIEWED" && (
+              <div style={{ background: "#e3f5ee", border: "1px solid rgba(18,122,82,0.28)", borderRadius: 6, padding: "9px 12px", fontSize: ".78rem" }}>
+                <div style={{ fontWeight: 700, color: "var(--oe-success)" }}>Previous Override: {humanize(selected.clinician_override)}</div>
+                {selected.reviewed_at && <div className="font-mono-num" style={{ color: "var(--oe-muted)", marginTop: 2 }}>At: {selected.reviewed_at.slice(0, 19)}</div>}
+              </div>
+            )}
+
+            <div>
+              <div className="label">Clinician Override</div>
+              <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
+                {["ACCEPT", "HUMAN_REVIEW", "REJECT"].map(o => (
+                  <button key={o} className={`btn btn-ghost ${override === o ? "active-tab" : ""}`} style={{ flex: 1, fontSize: ".74rem", padding: "8px 6px" }} onClick={() => setOverride(o)}>
+                    {humanize(o)}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <div className="label">Clinical Notes</div>
+              <textarea className="input" rows={3} placeholder="Optional clinical notes…" value={notes} onChange={e => setNotes(e.target.value)} />
+            </div>
+            <button className="btn btn-primary-oe" style={{ width: "100%" }} onClick={submitReview} disabled={submitting}>
+              {submitting ? Icon.Spin : Icon.Check} {submitting ? "Submitting…" : "Submit Review"}
+            </button>
+          </>)}
+        </div>
       </div>
     </div>
   );
 }
 
-function QueueRow({rec, selected, setSelected}) {
-  const isSelected = selected?.visit_id===rec.visit_id;
+function QueueRow({ rec, selected, onSelect }) {
+  const isSelected = selected?.visit_id === rec.visit_id;
   return (
-    <div onClick={()=>setSelected(rec)} style={{
-      padding:"10px 12px",borderRadius:9,cursor:"pointer",
-      background:isSelected?"var(--teal-s)":"#f8fbfc",
-      border:`1px solid ${isSelected?"var(--teal-b)":"var(--border)"}`,
-      display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,
+    <div onClick={() => onSelect(rec)} style={{
+      padding: "10px 12px", borderRadius: 6, cursor: "pointer",
+      background: isSelected ? "var(--oe-teal-soft)" : "var(--oe-canvas)",
+      border: `1px solid ${isSelected ? "var(--oe-teal-bright)" : "var(--oe-border)"}`,
+      display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10
     }}>
-      <div style={{flex:1,minWidth:0}}>
-        <div style={{fontWeight:600,fontSize:".85rem",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{rec.image_name||rec.image_hash?.slice(0,16)}</div>
-        <div style={{fontSize:".75rem",color:"var(--muted)"}}>{rec.timestamp?.slice(0,16)} · {humanize(rec.model_name)}</div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontWeight: 600, fontSize: ".85rem", color: "var(--oe-ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{rec.image_name || rec.image_hash?.slice(0, 16)}</div>
+        <div className="font-mono-num" style={{ fontSize: ".73rem", color: "var(--oe-muted)" }}>{rec.timestamp?.slice(0, 16)} · {humanize(rec.model_name)} · {fmtConf(rec.confidence)}</div>
       </div>
-      <span className={pillClass(rec.triage_decision)} style={{flexShrink:0,fontSize:".75rem"}}>{humanize(rec.triage_decision)}</span>
+      <span className={tagClass(rec.triage_decision)}>{humanize(rec.triage_decision)}</span>
     </div>
   );
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
-// PAGE 4: Configuration
+// PAGE 5: Configuration
 // ══════════════════════════════════════════════════════════════════════════════
 function ConfigPage() {
   const [config, setConfig] = useState(null);
   const [summary, setSummary] = useState(null);
+  const [errors, setErrors] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(()=>{
-    Promise.all([
-      fetch(`${API}/config`).then(r=>r.json()),
-      fetch(`${API}/reports/summary`).then(r=>r.json()),
-    ]).then(([c,s])=>{setConfig(c);setSummary(s);setLoading(false);}).catch(()=>setLoading(false));
-  },[]);
+  useEffect(() => {
+    Promise.allSettled([
+      fetch(`${API}/config`).then(async r => { if (!r.ok) throw new Error(`/config HTTP ${r.status}`); return r.json(); }),
+      fetch(`${API}/reports/summary`).then(async r => { if (!r.ok) throw new Error(`/reports/summary HTTP ${r.status}`); return r.json(); }),
+    ]).then(([cfgRes, sumRes]) => {
+      const errs = [];
+      if (cfgRes.status === "fulfilled") setConfig(cfgRes.value);
+      else errs.push(cfgRes.reason?.message || "Failed loading /config");
+      if (sumRes.status === "fulfilled") setSummary(sumRes.value);
+      else errs.push(sumRes.reason?.message || "Failed loading /reports/summary");
+      setErrors(errs);
+      setLoading(false);
+    });
+  }, []);
 
-  if(loading) return <div style={{display:"flex",alignItems:"center",justifyContent:"center",height:200,gap:10,color:"var(--muted)"}}>{Icon.Spin}Loading…</div>;
+  if (loading) return <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 200, gap: 10, color: "var(--oe-muted)" }}>{Icon.Spin} Loading…</div>;
 
   const th = config?.thresholds || {};
   const bm = summary?.best_model || {};
@@ -685,101 +1603,148 @@ function ConfigPage() {
   const cal = summary?.calibration || {};
 
   const ROUTING_RULES = [
-    {action:"ACCEPT", color:"#127a52", bg:"#dcf5ec", desc:`Confidence ≥ ${fmtPct(th.accept_threshold)} and predicted class ≠ ${th.reject_class}`},
-    {action:"HUMAN REVIEW", color:"#9c5d0c", bg:"#fff3e0", desc:`${fmtPct(th.review_threshold)} ≤ Confidence < ${fmtPct(th.accept_threshold)} and predicted class ≠ ${th.reject_class}`},
-    {action:"REJECT", color:"#b02a37", bg:"#fde8e8", desc:`Predicted class = ${th.reject_class} (Reject/Ungradable) OR Confidence < ${fmtPct(th.review_threshold)}`},
+    { action: "ACCEPT", cls: "tag-accept", desc: `Confidence ≥ ${fmtPct(th.accept_threshold)} and predicted class ≠ ${th.reject_class ?? "—"}` },
+    { action: "HUMAN REVIEW", cls: "tag-review", desc: `${fmtPct(th.review_threshold)} ≤ Confidence < ${fmtPct(th.accept_threshold)} and predicted class ≠ ${th.reject_class ?? "—"}` },
+    { action: "REJECT", cls: "tag-reject", desc: `Predicted class = ${th.reject_class ?? "—"} (Reject/Ungradable) OR Confidence < ${fmtPct(th.review_threshold)}` },
   ];
 
   return (
-    <div className="fade-slide" style={{display:"flex",flexDirection:"column",gap:20}}>
-      {/* Thresholds */}
-      <div className="card" style={{padding:"20px 24px"}}>
-        <div style={{fontWeight:800,fontSize:"1rem",marginBottom:16}}>Active Confidence Thresholds</div>
-        <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:16}}>
-          {[
-            {l:"Accept Threshold",   v:fmtPct(th.accept_threshold),  color:"#127a52"},
-            {l:"Review Threshold",   v:fmtPct(th.review_threshold),  color:"#9c5d0c"},
-            {l:"Reject Threshold",   v:fmtPct(th.reject_threshold),  color:"#b02a37"},
-            {l:"Reject Class",       v:`Class ${th.reject_class}`,    color:"var(--ink)"},
-          ].map(t=>(
-            <div key={t.l} style={{background:"#f8fbfc",borderRadius:10,padding:"16px"}}>
-              <div className="label">{t.l}</div>
-              <div style={{fontSize:"1.6rem",fontWeight:800,color:t.color}}>{t.v}</div>
+    <div className="fade-slide" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+      {errors.length > 0 && (
+        <div style={{ background: "#fbe9eb", border: "1px solid rgba(176, 42, 55, 0.35)", borderRadius: 8, padding: "12px 16px", color: "var(--oe-danger)", display: "flex", gap: 8, alignItems: "center" }}>
+          {Icon.Alert}<span>Partial load warning: {errors.join(" · ")}</span>
+        </div>
+      )}
+
+      <Reveal>
+        <div className="card" style={{ padding: "20px 24px" }}>
+          <div className="font-display" style={{ fontWeight: 700, fontSize: "1.05rem", marginBottom: 16, color: "var(--oe-ink)" }}>Active Confidence Thresholds</div>
+          <div className="grid-4-oe">
+            {[
+              { l: "Accept Threshold", v: fmtPct(th.accept_threshold), color: "var(--oe-success)" },
+              { l: "Review Threshold", v: fmtPct(th.review_threshold), color: "var(--oe-warning)" },
+              { l: "Reject Threshold", v: fmtPct(th.reject_threshold), color: "var(--oe-danger)" },
+              { l: "Reject Class", v: th.reject_class != null ? `Class ${th.reject_class}` : "—", color: "var(--oe-ink)" },
+            ].map(t => (
+              <div key={t.l} style={{ background: "var(--oe-canvas)", borderRadius: 8, padding: 16, border: "1px solid var(--oe-border)" }}>
+                <div className="label">{t.l}</div>
+                <div className="font-mono-num" style={{ fontSize: "1.6rem", fontWeight: 700, color: t.color }}>{t.v}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Reveal>
+
+      <Reveal delay={80}>
+        <div className="card" style={{ padding: "20px 24px" }}>
+          <div className="font-display" style={{ fontWeight: 700, fontSize: "1.05rem", marginBottom: 16, color: "var(--oe-ink)" }}>Automated Routing Rules</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {ROUTING_RULES.map(r => (
+              <div key={r.action} style={{ display: "flex", alignItems: "center", gap: 16, padding: "12px 16px", borderRadius: 8, background: "var(--oe-canvas)", border: "1px solid var(--oe-border)" }}>
+                <span className={`tag ${r.cls}`} style={{ minWidth: 120, justifyContent: "center" }}>{r.action}</span>
+                <span style={{ fontSize: ".88rem", color: "var(--oe-ink-soft)" }}>{r.desc}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Reveal>
+
+      <div className="grid-2-oe">
+        <Reveal delay={120}>
+          <div className="card" style={{ padding: "20px 24px", height: "100%" }}>
+            <div className="font-display" style={{ fontWeight: 700, fontSize: "1.05rem", marginBottom: 16, color: "var(--oe-ink)" }}>Model Benchmark Results</div>
+            {bm.comparison?.map((m, i) => (
+              <div key={m.model} style={{
+                padding: "12px 14px", borderRadius: 8, marginBottom: 10,
+                background: i === 0 ? "#e3f5ee" : "var(--oe-canvas)",
+                border: `1px solid ${i === 0 ? "rgba(18, 122, 82, 0.35)" : "var(--oe-border)"}`
+              }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                  <span className="font-display" style={{ fontWeight: 700, color: i === 0 ? "var(--oe-success)" : "var(--oe-ink)" }}>{i + 1}. {m.model?.toUpperCase()} ({m.simulation_set})</span>
+                  {i === 0 && <span className="tag tag-accept">Best</span>}
+                </div>
+                <div className="font-mono-num" style={{ display: "flex", gap: 14, fontSize: ".78rem", color: "var(--oe-ink-soft)", flexWrap: "wrap" }}>
+                  <span>Acc: <b>{fmtPct(m.test_accuracy)}</b></span>
+                  <span>Macro-F1: <b>{m.macro_f1?.toFixed(3)}</b></span>
+                  <span>Reject Recall: <b>{fmtPct(m.reject_class_recall)}</b></span>
+                  <span>Latency: <b>{m.inference_ms_per_image != null ? `${m.inference_ms_per_image} ms` : "N/A"}</b></span>
+                  <span>Size: <b>{m.model_size_mb} MB</b></span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <Reveal delay={150}>
+            <div className="card" style={{ padding: "18px 20px" }}>
+              <div className="font-display" style={{ fontWeight: 700, fontSize: ".95rem", marginBottom: 12, color: "var(--oe-ink)" }}>Unusable Image Recall</div>
+              <div className="grid-2-oe" style={{ gap: 10 }}>
+                {[
+                  { l: "Total Unusable", v: ur.total_unusable_samples },
+                  { l: "Recall (Reject+Review)", v: fmtPct(ur.unusable_recall_triage_reject_or_review) },
+                  { l: "Missed as Accept", v: ur.missed_as_accept_count ?? "0", color: "var(--oe-success)" },
+                  { l: "Test Samples", v: ur.total_test_samples },
+                ].map(m => (
+                  <div key={m.l} style={{ background: "var(--oe-canvas)", borderRadius: 6, padding: "10px 12px", border: "1px solid var(--oe-border)" }}>
+                    <div className="label">{m.l}</div>
+                    <div className="font-mono-num" style={{ fontSize: "1.1rem", fontWeight: 700, color: m.color || "var(--oe-ink)" }}>{m.v ?? "—"}</div>
+                  </div>
+                ))}
+              </div>
             </div>
-          ))}
+          </Reveal>
+
+          <Reveal delay={180}>
+            <div className="card" style={{ padding: "18px 20px" }}>
+              <div className="font-display" style={{ fontWeight: 700, fontSize: ".95rem", marginBottom: 12, color: "var(--oe-ink)" }}>Calibration</div>
+              <div className="grid-2-oe" style={{ gap: 10 }}>
+                {[
+                  { l: "Fitted Temperature", v: cal.fitted_temperature?.toFixed(4) },
+                  { l: "ECE (10 bins)", v: cal.val_comparison?.raw_t1?.ece_10bins?.toFixed(4) },
+                  { l: "Brier Score", v: cal.val_comparison?.raw_t1?.brier_score?.toFixed(4) },
+                  { l: "Mean Max Conf.", v: fmtConf(cal.val_comparison?.raw_t1?.mean_max_confidence) },
+                ].map(m => (
+                  <div key={m.l} style={{ background: "var(--oe-canvas)", borderRadius: 6, padding: "10px 12px", border: "1px solid var(--oe-border)" }}>
+                    <div className="label">{m.l}</div>
+                    <div className="font-mono-num" style={{ fontSize: "1.1rem", fontWeight: 700, color: "var(--oe-ink)" }}>{m.v ?? "—"}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Reveal>
         </div>
       </div>
 
-      {/* Routing rules */}
-      <div className="card" style={{padding:"20px 24px"}}>
-        <div style={{fontWeight:800,fontSize:"1rem",marginBottom:16}}>Automated Routing Rules</div>
-        <div style={{display:"flex",flexDirection:"column",gap:10}}>
-          {ROUTING_RULES.map(r=>(
-            <div key={r.action} style={{display:"flex",alignItems:"center",gap:16,padding:"12px 16px",borderRadius:10,background:r.bg,border:`1px solid ${r.color}22`}}>
-              <span style={{minWidth:110,fontWeight:800,color:r.color,fontSize:".9rem"}}>{r.action}</span>
-              <span style={{fontSize:".88rem",color:"var(--ink-s)"}}>{r.desc}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20}}>
-        {/* Best model */}
-        <div className="card" style={{padding:"20px 24px"}}>
-          <div style={{fontWeight:800,fontSize:"1rem",marginBottom:16}}>Model Benchmark Results</div>
-          {bm.comparison?.map((m,i)=>(
-            <div key={m.model} style={{padding:"12px 14px",borderRadius:10,background:i===0?"#dcf5ec":"#f8fbfc",marginBottom:8,border:`1px solid ${i===0?"#127a5244":"var(--border)"}`}}>
-              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4}}>
-                <span style={{fontWeight:700,color:i===0?"#127a52":"var(--ink)"}}>{i+1}. {m.model?.toUpperCase()} ({m.simulation_set})</span>
-                {i===0 && <span className="pill pill-accept">Best</span>}
-              </div>
-              <div style={{display:"flex",gap:16,fontSize:".8rem",color:"var(--muted)",flexWrap:"wrap"}}>
-                <span>Accuracy: <b>{fmtPct(m.test_accuracy)}</b></span>
-                <span>Macro-F1: <b>{m.macro_f1?.toFixed(3)}</b></span>
-                <span>Reject Recall: <b>{fmtPct(m.reject_class_recall)}</b></span>
-                <span>Size: <b>{m.model_size_mb} MB</b></span>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Triage + calibration */}
-        <div style={{display:"flex",flexDirection:"column",gap:16}}>
-          <div className="card" style={{padding:"18px 20px"}}>
-            <div style={{fontWeight:700,fontSize:".9rem",marginBottom:12}}>Unusable Image Recall</div>
-            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+      {tr && tr.total_test_samples != null && (
+        <Reveal delay={200}>
+          <div className="card" style={{ padding: "20px 24px" }}>
+            <div className="font-display" style={{ fontWeight: 700, fontSize: "1.05rem", marginBottom: 14, color: "var(--oe-ink)" }}>Decision Engine Batch Test Summary</div>
+            <div className="grid-4-oe" style={{ marginBottom: 14 }}>
               {[
-                {l:"Total Unusable", v:ur.total_unusable_samples},
-                {l:"Recall (Reject+Review)", v:fmtPct(ur.unusable_recall_triage_reject_or_review)},
-                {l:"Missed as Accept", v:ur.missed_as_accept_count ?? "0", color:"#127a52"},
-                {l:"Test Samples", v:ur.total_test_samples},
-              ].map(m=>(
-                <div key={m.l} style={{background:"#f8fbfc",borderRadius:8,padding:"10px 12px"}}>
+                { l: "Total Test Samples", v: tr.total_test_samples },
+                { l: "Auto-Accepted", v: tr.accepted_count },
+                { l: "Error Diversion", v: fmtPct(tr.error_diversion_rate), color: "var(--oe-success)" },
+                { l: "Unusable Diversion", v: fmtPct(tr.unusable_diversion_rate), color: "var(--oe-success)" },
+              ].map(m => (
+                <div key={m.l} style={{ background: "var(--oe-canvas)", borderRadius: 6, padding: "10px 12px", border: "1px solid var(--oe-border)" }}>
                   <div className="label">{m.l}</div>
-                  <div style={{fontSize:"1.1rem",fontWeight:800,color:m.color||"var(--ink)"}}>{m.v ?? "—"}</div>
+                  <div className="font-mono-num" style={{ fontSize: "1.15rem", fontWeight: 700, color: m.color || "var(--oe-ink)" }}>{m.v ?? "—"}</div>
                 </div>
               ))}
             </div>
+            {(tr.scenario_assertions || []).length > 0 && (
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {tr.scenario_assertions.map(sa => (
+                  <span key={sa.scenario} className={sa.passed ? "tag tag-accept" : "tag tag-reject"}>
+                    {sa.passed ? Icon.Check : Icon.X} {humanize(sa.scenario)} → {sa.got_action}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
-
-          <div className="card" style={{padding:"18px 20px"}}>
-            <div style={{fontWeight:700,fontSize:".9rem",marginBottom:12}}>Calibration</div>
-            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
-              {[
-                {l:"Fitted Temperature", v:cal.fitted_temperature?.toFixed(4)},
-                {l:"ECE (10 bins)",       v:cal.val_comparison?.raw_t1?.ece_10bins?.toFixed(4)},
-                {l:"Brier Score",         v:cal.val_comparison?.raw_t1?.brier_score?.toFixed(4)},
-                {l:"Mean Max Conf.",      v:fmtConf(cal.val_comparison?.raw_t1?.mean_max_confidence)},
-              ].map(m=>(
-                <div key={m.l} style={{background:"#f8fbfc",borderRadius:8,padding:"10px 12px"}}>
-                  <div className="label">{m.l}</div>
-                  <div style={{fontSize:"1.1rem",fontWeight:800,color:"var(--ink)"}}>{m.v ?? "—"}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
+        </Reveal>
+      )}
     </div>
   );
 }
@@ -790,42 +1755,69 @@ function ConfigPage() {
 function App() {
   const [page, setPage] = useState("triage");
   const [apiOk, setApiOk] = useState(null);
+  const [scrollPct, setScrollPct] = useState(0);
+  const [pendingSample, setPendingSample] = useState(null);
 
-  useEffect(()=>{
-    fetch(`${API}/health`).then(r=>r.ok?setApiOk(true):setApiOk(false)).catch(()=>setApiOk(false));
-  },[]);
+  useEffect(() => {
+    fetch(`${API}/health`).then(r => r.ok ? setApiOk(true) : setApiOk(false)).catch(() => setApiOk(false));
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      setScrollPct(max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const sendToScanner = useCallback((item) => {
+    setPendingSample(item);
+    setPage("triage");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
 
   const PAGE_META = {
-    triage:  {title:"Triage Scanner",     subtitle:"Upload a fundus image for automated quality assessment and routing"},
-    monitor: {title:"Site Monitoring",    subtitle:"Multi-site drift tracking and reject rate surveillance"},
-    review:  {title:"Clinician Review",   subtitle:"Sign off, override, and annotate pending scans"},
-    config:  {title:"Configuration",      subtitle:"Active thresholds, routing rules, and model benchmarks"},
+    triage:  { title: "Triage Scanner",   subtitle: "Upload a fundus image or test audit scans with interactive heatmap blending" },
+    gallery: { title: "Image Gallery",    subtitle: "Interactive display cards for all fundus audit scans and diagnostic report charts" },
+    monitor: { title: "Site Monitoring",  subtitle: "Multi-site performance tracking, rate comparison, and prediction logs" },
+    review:  { title: "Clinician Review", subtitle: "Inspect scans, override triage decisions, and log clinical notes" },
+    config:  { title: "Configuration",    subtitle: "Active thresholds, routing rules, benchmarks, and batch test reports" },
   };
 
   const meta = PAGE_META[page];
 
   return (
-    <div style={{display:"flex",minHeight:"100vh"}}>
-      <Sidebar page={page} setPage={setPage}/>
-      <div style={{flex:1,display:"flex",flexDirection:"column",minWidth:0}}>
-        <TopBar title={meta.title} subtitle={meta.subtitle} badge={apiOk===true?"API Online":null}/>
-        {apiOk===false && (
-          <div style={{background:"#fde8e8",padding:"10px 28px",fontSize:".85rem",color:"#b02a37",display:"flex",gap:8,alignItems:"center"}}>
-            {Icon.Alert} <b>Backend Offline.</b> Start the FastAPI server: <code style={{background:"#f5c6c6",padding:"2px 8px",borderRadius:5}}>python -m uvicorn src.api.main:app --reload</code>
+    <div style={{ display: "flex", minHeight: "100vh" }}>
+      <div className="scroll-progress-track">
+        <div className="scroll-progress-bar" style={{ width: `${scrollPct}%` }} />
+      </div>
+      <Sidebar page={page} setPage={setPage} />
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
+        <TopBar title={meta.title} subtitle={meta.subtitle} badge={apiOk === true ? "API Online" : null} page={page} setPage={setPage} />
+        {apiOk === false && (
+          <div style={{ background: "#fbe9eb", borderBottom: "1px solid rgba(176, 42, 55, 0.25)", padding: "10px 28px", fontSize: ".84rem", color: "var(--oe-danger)", display: "flex", gap: 8, alignItems: "center" }}>
+            {Icon.Alert} <b>Backend Offline.</b> Start FastAPI: <code className="font-mono-num" style={{ background: "#ffffff", padding: "2px 8px", borderRadius: 4, border: "1px solid var(--oe-border)" }}>python -m uvicorn src.api.main:app --reload</code>
           </div>
         )}
-        <main style={{flex:1,padding:"24px 28px",overflow:"auto"}}>
-          {page==="triage"  && <TriagePage/>}
-          {page==="monitor" && <MonitorPage/>}
-          {page==="review"  && <ReviewPage/>}
-          {page==="config"  && <ConfigPage/>}
+        <main style={{ flex: 1, padding: "26px 30px" }}>
+          {page === "triage"  && <TriagePage pendingSample={pendingSample} clearPendingSample={() => setPendingSample(null)} onOpenGallery={() => setPage("gallery")} />}
+          {page === "gallery" && <GalleryPage onSendToScanner={sendToScanner} />}
+          {page === "monitor" && <MonitorPage />}
+          {page === "review"  && <ReviewPage />}
+          {page === "config"  && <ConfigPage />}
         </main>
       </div>
     </div>
   );
 }
 
-ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <ErrorBoundary>
+    <App />
+  </ErrorBoundary>
+);
 </script>
 </body>
 </html>

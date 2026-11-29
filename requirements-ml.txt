@@ -1,0 +1,8 @@
+# Optional ML training & offline evaluation dependencies (for src/models and src/decision_engine CLI scripts)
+-r requirements.txt
+torch>=2.3.0
+torchvision>=0.18.0
+scikit-learn>=1.5.0
+matplotlib>=3.9.0
+seaborn>=0.13.0
+opencv-python-headless>=4.10.0
