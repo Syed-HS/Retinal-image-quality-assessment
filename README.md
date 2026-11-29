@@ -39,8 +39,8 @@ This repository includes `requirements.txt`, `Procfile`, `render.yaml`, `runtime
 ### Docker
 
 ```bash
-docker build -t retinal-quality-scan .
-docker run -p 8000:8000 retinal-quality-scan
+docker build -t opt-edge .
+docker run -p 8000:8000 opt-edge
 ```
 
 ## API Endpoints
