@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: retinal-quality-scan
+      name: opt-edge
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
