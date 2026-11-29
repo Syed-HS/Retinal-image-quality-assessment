@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: opt-edge-riqa
+    name: retinal-quality-scan
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
