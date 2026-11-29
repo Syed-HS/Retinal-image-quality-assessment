@@ -2,8 +2,7 @@
   {
     "rank": 1,
     "image_col": "685_right",
-    "resolved_path": "C:\\Users\\Shah\\Scan\\data\\processed\\sites\\site_a\\sev2_685_right_224.png",
-    "staged_path": "C:\\Users\\Shah\\Scan\\reports\\error_image_audit\\rank01_conf0.9952_t1_p2_sev2_685_right_224.png",
+    "staged_path": "reports/error_image_audit/rank01_conf0.9952_t1_p2_sev2_685_right_224.png",
     "y_true_3c": 1,
     "y_pred_3c": 2,
     "max_confidence": 0.995151,
@@ -13,8 +12,7 @@
   {
     "rank": 2,
     "image_col": "40189_right",
-    "resolved_path": "C:\\Users\\Shah\\Scan\\data\\processed\\sites\\site_a\\sev2_40189_right_224.png",
-    "staged_path": "C:\\Users\\Shah\\Scan\\reports\\error_image_audit\\rank02_conf0.9090_t1_p2_sev2_40189_right_224.png",
+    "staged_path": "reports/error_image_audit/rank02_conf0.9090_t1_p2_sev2_40189_right_224.png",
     "y_true_3c": 1,
     "y_pred_3c": 2,
     "max_confidence": 0.909011,
@@ -24,8 +22,7 @@
   {
     "rank": 3,
     "image_col": "4561_left",
-    "resolved_path": "C:\\Users\\Shah\\Scan\\data\\processed\\sites\\site_a\\sev2_4561_left_224.png",
-    "staged_path": "C:\\Users\\Shah\\Scan\\reports\\error_image_audit\\rank03_conf0.8975_t1_p2_sev2_4561_left_224.png",
+    "staged_path": "reports/error_image_audit/rank03_conf0.8975_t1_p2_sev2_4561_left_224.png",
     "y_true_3c": 1,
     "y_pred_3c": 2,
     "max_confidence": 0.897452,
@@ -35,8 +32,7 @@
   {
     "rank": 4,
     "image_col": "20095_right",
-    "resolved_path": "C:\\Users\\Shah\\Scan\\data\\processed\\sites\\site_a\\sev2_20095_right_224.png",
-    "staged_path": "C:\\Users\\Shah\\Scan\\reports\\error_image_audit\\rank04_conf0.8521_t1_p2_sev2_20095_right_224.png",
+    "staged_path": "reports/error_image_audit/rank04_conf0.8521_t1_p2_sev2_20095_right_224.png",
     "y_true_3c": 1,
     "y_pred_3c": 2,
     "max_confidence": 0.852112,
@@ -46,8 +42,7 @@
   {
     "rank": 5,
     "image_col": "31132_right",
-    "resolved_path": "C:\\Users\\Shah\\Scan\\data\\processed\\sites\\site_a\\sev2_31132_right_224.png",
-    "staged_path": "C:\\Users\\Shah\\Scan\\reports\\error_image_audit\\rank05_conf0.8032_t1_p2_sev2_31132_right_224.png",
+    "staged_path": "reports/error_image_audit/rank05_conf0.8032_t1_p2_sev2_31132_right_224.png",
     "y_true_3c": 1,
     "y_pred_3c": 2,
     "max_confidence": 0.803158,
@@ -57,8 +52,7 @@
   {
     "rank": 6,
     "image_col": "6796_left",
-    "resolved_path": "C:\\Users\\Shah\\Scan\\data\\processed\\sites\\site_a\\sev0_6796_left_224.png",
-    "staged_path": "C:\\Users\\Shah\\Scan\\reports\\error_image_audit\\rank06_conf0.7951_t0_p1_sev0_6796_left_224.png",
+    "staged_path": "reports/error_image_audit/rank06_conf0.7951_t0_p1_sev0_6796_left_224.png",
     "y_true_3c": 0,
     "y_pred_3c": 1,
     "max_confidence": 0.795088,

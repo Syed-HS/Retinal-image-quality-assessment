@@ -1,25 +1,52 @@
-﻿.venv/
+﻿# Virtual environments
+.venv/
 venv/
 .venv-1/
 .venv311/
+
+# Python caches & tests
 __pycache__/
 *.py[cod]
+*$py.class
 .pytest_cache/
+
+# Secrets & environment config
+.env
+.env.*
+*.pem
+*.key
+
+# Datasets & model weights
 data/raw/
 data/processed/
 !data/raw/.gitkeep
 !data/processed/.gitkeep
+checkpoints/
 *.pth
 *.pt
 *.onnx
+
+# Local runtime state & databases
 *.db
 *.sqlite
 *.sqlite3
+src/app/assessment_images/*
+!src/app/assessment_images/.gitkeep
 mlruns/
 mlartifacts/
 artifacts/
 *.log
+
+# Demo captures, exports & archives
+brag-output/
+brag-output*/
+*.mp4
+*.mov
+*.zip
+
+# Editor & workspace tooling
 .DS_Store
+Thumbs.db
 .vscode/settings.json
-retinal-image-quality-assessment/
-src/app/assessment_images/
+.tokencap/
+AGENTS.md

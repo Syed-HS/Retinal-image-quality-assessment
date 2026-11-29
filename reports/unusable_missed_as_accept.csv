@@ -1,1 +1,0 @@
-row_idx,image,label,stratum,exists,format,width,height,mode,md5,ahash,resized_224_path,target,img_224_path,patient_id,site_a_path,site_b_path,site_c_path,label_3class,y_true_3c,resolved_img_path,y_pred_3c,max_confidence,temperature_used,prob_c0,prob_c1,prob_c2,triage_action

@@ -1,3 +1,1 @@
 timestamp,image_name,model_name,quality_class,pred_label,max_confidence,ai_triage_decision,reviewer_decision,override_applied,primary_reason_code,reason_codes,grader_id,notes
-2026-11-26T21:48:26,10009_right.jpeg,default_triage_model,QUALITY_ISSUE,Class 2 (Reject / Ungradable),0.475,HUMAN_REVIEW,HUMAN_REVIEW,False,Q_BLUR,Q_BLUR;Q_AFFECTS_TRIAGE,grader_01,plo
-2026-11-26T21:50:21,10031_left.jpeg,default_triage_model,QUALITY_ISSUE,Class 2 (Reject / Ungradable),0.51,REJECT,HUMAN_REVIEW,True,Q_BLUR,Q_BLUR;M_REJECT_CLASS,grader_01,plo
